@@ -31,7 +31,11 @@ export async function POST() {
     }
 
     const data = await res.json();
-    await setAuthCookies({ accessToken: data.accessToken });
+    // Refresh-token rotation: store the new refresh token when the backend issues one
+    await setAuthCookies({
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+    });
 
     return apiSuccess(null);
   } catch (error) {
