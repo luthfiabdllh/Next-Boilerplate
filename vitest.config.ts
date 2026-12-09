@@ -29,7 +29,6 @@ export default defineConfig({
         'src/features/**/use-queries.ts',
         'src/features/**/api/use-mutations.ts',
         'src/features/**/api/use-queries.ts',
-        'src/lib/verify-session.ts',
         'src/lib/api-client.ts',
         'src/lib/get-query-client.ts',
         'src/providers/**',

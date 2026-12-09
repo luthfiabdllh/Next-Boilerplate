@@ -54,13 +54,14 @@ The BFF expects the backend (`BACKEND_API_URL`) to provide:
 | Endpoint | Auth | Returns |
 |---|---|---|
 | `POST /auth/login` | none | `{ accessToken, refreshToken, user }` |
-| `POST /auth/refresh` | Bearer refresh token | `{ accessToken }` |
+| `POST /auth/refresh` | Bearer refresh token | `{ accessToken, refreshToken? }` (send a new refresh token to rotate) |
+| `POST /auth/logout` | Bearer access token | any 2xx — revoke this session's refresh tokens |
 | `POST /auth/register` | none | created user |
 | `POST /auth/forgot-password` | none | any 2xx |
 | `GET /auth/me` / `PATCH /auth/me` | Bearer access token | `User` |
 | `POST /auth/change-password` | Bearer access token | any 2xx |
 
-JWTs are HS256-signed with `JWT_SECRET` and carry `userId`, `email`, `role`, optional `name`.
+JWTs carry `userId`, `email`, `role`, optional `name`. Verification (`src/lib/verify-session.ts`) uses `JWT_JWKS_URL` (RS256/ES256/EdDSA, preferred) or `JWT_SECRET` (HS256), plus `JWT_ISSUER` / `JWT_AUDIENCE` when set.
 
 ## Proxy, NOT Middleware
 

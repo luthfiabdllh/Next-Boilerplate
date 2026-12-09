@@ -1,10 +1,24 @@
 import 'server-only';
-import { jwtVerify, type JWTPayload } from 'jose';
+import { createRemoteJWKSet, jwtVerify, type JWTPayload, type JWTVerifyOptions } from 'jose';
 import { cookies } from 'next/headers';
 import { env } from '@/env';
 import { DEV_USER, isAuthBypassEnabled } from '@/lib/auth-bypass';
 
-const secret = new TextEncoder().encode(env.JWT_SECRET);
+/**
+ * Verification key, chosen once at startup:
+ * - JWT_JWKS_URL → asymmetric keys fetched (and cached) from the backend's
+ *   JWKS endpoint. Preferred: this server can verify but never mint tokens.
+ * - JWT_SECRET   → HS256 shared secret (same secret as the backend).
+ */
+const key = env.JWT_JWKS_URL
+  ? createRemoteJWKSet(new URL(env.JWT_JWKS_URL))
+  : new TextEncoder().encode(env.JWT_SECRET);
+
+const verifyOptions: JWTVerifyOptions = {
+  algorithms: env.JWT_JWKS_URL ? ['RS256', 'ES256', 'EdDSA'] : ['HS256'],
+  ...(env.JWT_ISSUER ? { issuer: env.JWT_ISSUER } : {}),
+  ...(env.JWT_AUDIENCE ? { audience: env.JWT_AUDIENCE } : {}),
+};
 
 export interface SessionPayload extends JWTPayload {
   userId: string;
@@ -13,7 +27,8 @@ export interface SessionPayload extends JWTPayload {
 }
 
 /**
- * Performs AUTHORITATIVE JWT verification — signature + expiry.
+ * Performs AUTHORITATIVE JWT verification — signature + algorithm + expiry,
+ * plus issuer/audience when JWT_ISSUER / JWT_AUDIENCE are set.
  *
  * Call this from Server Components and Route Handlers.
  * NEVER call from proxy.ts (use cookie existence check there instead).
@@ -22,6 +37,7 @@ export interface SessionPayload extends JWTPayload {
  * - Missing
  * - Expired
  * - Has an invalid signature
+ * - Has the wrong issuer / audience
  *
  * @example
  * ```tsx
@@ -46,9 +62,7 @@ export async function verifySession(): Promise<SessionPayload | null> {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, secret, {
-      algorithms: ['HS256'],
-    });
+    const { payload } = await jwtVerify(token, key, verifyOptions);
     return payload as SessionPayload;
   } catch {
     // Token is expired, tampered, or otherwise invalid

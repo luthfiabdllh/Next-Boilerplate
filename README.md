@@ -178,7 +178,7 @@ NEXT_PUBLIC_API_URL=http://localhost:3000/api
 ALLOWED_ORIGINS=http://localhost:3000
 ```
 
-> **Important:** `JWT_SECRET` must be the **same** secret your backend uses to sign JWTs. This template verifies signatures on the server.
+> **Important:** with HS256, `JWT_SECRET` must be the **same** secret your backend uses to sign JWTs. If your backend signs with asymmetric keys and exposes a JWKS, set `JWT_JWKS_URL` instead — this server then never holds a key that can mint tokens.
 
 ### 3. Start developing
 
@@ -212,7 +212,9 @@ After cloning the template:
 | Variable | Side | Description |
 |---|---|---|
 | `BACKEND_API_URL` | Server | Your backend base URL (e.g. `https://api.example.com`) |
-| `JWT_SECRET` | Server | Secret to verify JWT signatures (min 32 chars) |
+| `JWT_SECRET` | Server | HS256 secret to verify JWT signatures (min 32 chars). Required unless `JWT_JWKS_URL` is set |
+| `JWT_JWKS_URL` | Server | JWKS endpoint for RS256/ES256/EdDSA tokens (preferred; takes precedence over `JWT_SECRET`) |
+| `JWT_ISSUER` / `JWT_AUDIENCE` | Server | Optional — reject tokens with a different `iss` / `aud` |
 | `ACCESS_TOKEN_TTL` | Server | Access token lifetime in seconds (default: `900`) |
 | `REFRESH_TOKEN_TTL` | Server | Refresh token lifetime in seconds (default: `604800`) |
 | `ALLOWED_ORIGINS` | Server | Comma-separated list of allowed CORS origins |

@@ -7,7 +7,11 @@ export const env = createEnv({
    */
   server: {
     BACKEND_API_URL: z.url(),
-    JWT_SECRET: z.string().min(32),
+    // JWT verification — set JWT_SECRET (HS256) OR JWT_JWKS_URL (RS256/ES256/EdDSA)
+    JWT_SECRET: z.string().min(32).optional(),
+    JWT_JWKS_URL: z.url().optional(),
+    JWT_ISSUER: z.string().min(1).optional(),
+    JWT_AUDIENCE: z.string().min(1).optional(),
     ACCESS_TOKEN_TTL: z.coerce.number().positive().default(900),
     REFRESH_TOKEN_TTL: z.coerce.number().positive().default(604800),
     ALLOWED_ORIGINS: z.string().min(1),
@@ -31,6 +35,9 @@ export const env = createEnv({
   runtimeEnv: {
     BACKEND_API_URL: process.env.BACKEND_API_URL,
     JWT_SECRET: process.env.JWT_SECRET,
+    JWT_JWKS_URL: process.env.JWT_JWKS_URL,
+    JWT_ISSUER: process.env.JWT_ISSUER,
+    JWT_AUDIENCE: process.env.JWT_AUDIENCE,
     ACCESS_TOKEN_TTL: process.env.ACCESS_TOKEN_TTL,
     REFRESH_TOKEN_TTL: process.env.REFRESH_TOKEN_TTL,
     ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,
@@ -39,6 +46,15 @@ export const env = createEnv({
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   },
+
+  /**
+   * Cross-field rules (server only): a JWT verification key is required.
+   */
+  createFinalSchema: (shape, isServer) =>
+    z.object(shape).refine((env) => !isServer || env.JWT_SECRET || env.JWT_JWKS_URL, {
+      message: 'Set JWT_SECRET (HS256) or JWT_JWKS_URL (asymmetric keys)',
+      path: ['JWT_SECRET'],
+    }),
 
   /**
    * Skip validation when running in test mode or when env validation should be
