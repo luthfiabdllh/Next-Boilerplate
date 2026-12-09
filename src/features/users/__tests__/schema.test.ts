@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { createUserSchema, updateUserSchema, userFilterSchema } from '@/features/users/types';
+import {
+  createInvitationSchema,
+  createUserSchema,
+  updateUserSchema,
+  userFilterSchema,
+} from '@/features/users/types';
 
 describe('Users Schemas', () => {
   describe('createUserSchema', () => {
@@ -25,12 +30,29 @@ describe('Users Schemas', () => {
   });
 
   describe('updateUserSchema', () => {
-    it('requires an id and allows partial fields', () => {
+    it('requires an id and the version, and allows partial fields', () => {
       const result = updateUserSchema.safeParse({
         id: 'usr_1',
         name: 'Updated Name',
+        version: 3,
       });
       expect(result.success).toBe(true);
+    });
+
+    it('rejects updates without the version that was read', () => {
+      expect(updateUserSchema.safeParse({ id: 'usr_1', name: 'Updated Name' }).success).toBe(false);
+    });
+  });
+
+  describe('createInvitationSchema', () => {
+    it('needs a valid email and role', () => {
+      expect(createInvitationSchema.safeParse({ email: 'a@b.co', role: 'user' }).success).toBe(
+        true,
+      );
+      expect(createInvitationSchema.safeParse({ email: 'nope', role: 'user' }).success).toBe(false);
+      expect(createInvitationSchema.safeParse({ email: 'a@b.co', role: 'root' }).success).toBe(
+        false,
+      );
     });
   });
 

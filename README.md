@@ -172,14 +172,16 @@ cp .env.example .env.local
 Edit `.env.local` with your values:
 
 ```env
-BACKEND_API_URL=https://api.your-backend.com
-JWT_SECRET=your-secret-key-at-least-32-characters-long
+BACKEND_API_URL=http://localhost:4000/v1
+JWT_JWKS_URL=http://localhost:4000/.well-known/jwks.json
+JWT_ISSUER=http://localhost:4000
+JWT_AUDIENCE=web
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_API_URL=http://localhost:3000/api
 ALLOWED_ORIGINS=http://localhost:3000
 ```
 
-> **Important:** with HS256, `JWT_SECRET` must be the **same** secret your backend uses to sign JWTs. If your backend signs with asymmetric keys and exposes a JWKS, set `JWT_JWKS_URL` instead — this server then never holds a key that can mint tokens.
+These values match the paired backend [`nest-boilerplate`](../nest-boilerplate) running locally (`npm run start:dev` there, seeded admin `admin@example.com` / `change-me-please`). With JWKS, this server never holds a key that can mint tokens. For a backend that signs with HS256 instead, set `JWT_SECRET` (the **same** secret as the backend) and leave `JWT_JWKS_URL` empty.
 
 ### 3. Start developing
 
@@ -198,8 +200,8 @@ Open [http://localhost:3000](http://localhost:3000) — it redirects to `/dashbo
 After cloning the template:
 
 - [ ] **Branding** — set `name` and `description` in `src/config/site.ts`, replace the logo in `src/components/shared/brand-mark.tsx` and the favicon `src/app/icon.svg`, rename `name` in `package.json`
-- [ ] **Environment** — `cp .env.example .env.local`, point `BACKEND_API_URL` at your backend and use its `JWT_SECRET`
-- [ ] **Backend contract** — check your backend matches the endpoint table in `AGENTS.md` (or adjust the paths in `src/app/api/auth/*`)
+- [ ] **Environment** — `cp .env.example .env.local`, point `BACKEND_API_URL` / `JWT_JWKS_URL` at your backend
+- [ ] **Backend contract** — built for `nest-boilerplate`; another backend must match the contract in `AGENTS.md` (or adjust `src/app/api/*`). Regenerate response types with `npm run api:types`
 - [ ] **Roles & permissions** — adjust `ROLES` / `PERMISSIONS` / `ROLE_PERMISSIONS` in `src/lib/rbac.ts`
 - [ ] **Navigation** — replace the placeholder items in `navGroups` (`src/components/layouts/app-sidebar.tsx`)
 - [ ] **Mock code** — replace or delete everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`)
@@ -214,12 +216,13 @@ After cloning the template:
 
 | Variable                      | Side   | Description                                                                                  |
 | ----------------------------- | ------ | -------------------------------------------------------------------------------------------- |
-| `BACKEND_API_URL`             | Server | Your backend base URL (e.g. `https://api.example.com`)                                       |
+| `BACKEND_API_URL`             | Server | Backend base URL incl. version (e.g. `http://localhost:4000/v1`)                             |
 | `JWT_SECRET`                  | Server | HS256 secret to verify JWT signatures (min 32 chars). Required unless `JWT_JWKS_URL` is set  |
 | `JWT_JWKS_URL`                | Server | JWKS endpoint for RS256/ES256/EdDSA tokens (preferred; takes precedence over `JWT_SECRET`)   |
 | `JWT_ISSUER` / `JWT_AUDIENCE` | Server | Optional — reject tokens with a different `iss` / `aud`                                      |
 | `ACCESS_TOKEN_TTL`            | Server | Access token lifetime in seconds (default: `900`)                                            |
 | `REFRESH_TOKEN_TTL`           | Server | Refresh token lifetime in seconds (default: `604800`)                                        |
+| `TRUSTED_DEVICE_TTL`          | Server | "Don't ask for 2FA on this device" cookie lifetime in seconds (default: `2592000`, 30 days)  |
 | `ALLOWED_ORIGINS`             | Server | Comma-separated list of allowed CORS origins                                                 |
 | `AUTH_BYPASS`                 | Server | Dev only: `true` skips login and acts as a fake admin. Ignored unless `NODE_ENV=development` |
 | `NEXT_PUBLIC_APP_URL`         | Client | Public-facing app URL                                                                        |
@@ -268,20 +271,20 @@ export async function POST(request: NextRequest) {
 
   try {
     const res = await backendFetch('/products', { method: 'POST', json: result.data });
-    if (!res.ok) return backendErrorFromResponse(res); // 4xx pass-through, 5xx → 502
-    return apiSuccess(await res.json(), undefined, 201);
+    return forwardBackendResponse(res); // unwraps the backend envelope; 4xx pass-through, 5xx → 502
   } catch (error) {
     return backendErrorResponse(error); // timeout → 504
   }
 }
 ```
 
+- Most handlers are one call: `proxyToBackend(request, { permission, method, path, body })` (`src/lib/backend-proxy.ts`) does all of the above
 - `authorize()` enforces RBAC on the server — `<Can>` in the UI only hides buttons
 - `backendFetch()` adds the Bearer token from the httpOnly cookie, a timeout, and `no-store`
 - Responses always use the envelope `{ success, data?, error?, meta? }`
 - Auth routes set/clear `httpOnly` cookies via `auth-cookies.ts` — **the client JS never touches tokens directly**
 
-> The `users` Route Handlers are an in-memory **MOCK** so the demo runs without a backend. The `auth` routes show the real pattern.
+> Errors keep the backend's stable `error.code` (e.g. `AUTH_ACCOUNT_LOCKED`, `CONCURRENCY_CONFLICT`); branch on it in the UI with `apiErrorCode()` (`src/lib/format-api-error.ts`), never on messages.
 
 The refresh token cookie is path-restricted to `/api/auth/refresh` only, so it can never be sent to other endpoints accidentally.
 
@@ -390,6 +393,12 @@ E2E tests cover:
 - Protected route redirects
 - Root route navigation
 - Logout button accessibility
+- With a real backend (`e2e/backend.spec.ts`, skipped unless `E2E_BACKEND=1`): admin login → users list, audit log
+
+```bash
+# nest-boilerplate running on :4000 with its seeded admin
+E2E_BACKEND=1 npx playwright test --project=chromium
+```
 
 ### E2E Strategy (Hybrid)
 
@@ -444,19 +453,20 @@ Dependabot (`.github/dependabot.yml`) opens weekly npm update PRs (minor/patch g
 
 ## Available Scripts
 
-| Command                   | Description                          |
-| ------------------------- | ------------------------------------ |
-| `npm run dev`             | Start development server (Turbopack) |
-| `npm run build`           | Build for production                 |
-| `npm run start`           | Start production server              |
-| `npm run lint`            | Run ESLint                           |
-| `npm run format`          | Format all files with Prettier       |
-| `npm run format:check`    | Check formatting (used in CI)        |
-| `npm run typecheck`       | Generate route types + run `tsc`     |
-| `npm run test:unit`       | Run Vitest with coverage             |
-| `npm run test:unit:watch` | Run Vitest in watch mode             |
-| `npm run test:e2e`        | Run Playwright E2E tests             |
-| `npm run test:e2e:ui`     | Open Playwright UI mode              |
+| Command                   | Description                                                  |
+| ------------------------- | ------------------------------------------------------------ |
+| `npm run dev`             | Start development server (Turbopack)                         |
+| `npm run build`           | Build for production                                         |
+| `npm run start`           | Start production server                                      |
+| `npm run lint`            | Run ESLint                                                   |
+| `npm run format`          | Format all files with Prettier                               |
+| `npm run format:check`    | Check formatting (used in CI)                                |
+| `npm run typecheck`       | Generate route types + run `tsc`                             |
+| `npm run test:unit`       | Run Vitest with coverage                                     |
+| `npm run test:unit:watch` | Run Vitest in watch mode                                     |
+| `npm run test:e2e`        | Run Playwright E2E tests                                     |
+| `npm run test:e2e:ui`     | Open Playwright UI mode                                      |
+| `npm run api:types`       | Generate `src/types/backend-api.ts` from the backend OpenAPI |
 
 ---
 

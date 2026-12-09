@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { usersKeys } from './query-keys';
 import type { ApiResponse, PaginationMeta } from '@/lib/api-response';
-import type { UserEntity, UserFilterDTO } from '../types';
+import type { Invitation, UserEntity, UserFilterDTO } from '../types';
 
 export interface UsersListResult {
   items: UserEntity[];
@@ -56,5 +56,18 @@ export function useUser(id: string) {
       }
     },
     enabled: Boolean(id),
+  });
+}
+
+/** Open invitations (pending and expired), newest first. */
+export function useInvitations(page = 1, limit = 20) {
+  return useQuery({
+    queryKey: [...usersKeys.invitations(), { page, limit }],
+    queryFn: async () => {
+      const { data } = await apiClient.get<ApiResponse<Invitation[]>>(
+        `/users/invitations?page=${page}&limit=${limit}`,
+      );
+      return { items: data.data ?? [], meta: data.meta };
+    },
   });
 }

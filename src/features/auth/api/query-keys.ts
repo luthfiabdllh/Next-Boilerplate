@@ -25,4 +25,14 @@ export const authKeys = {
    * Auth session status (used for checking if user is logged in)
    */
   session: () => [...authKeys.all, 'session'] as const,
+
+  /**
+   * Two-factor authentication status of the current user
+   */
+  mfa: () => [...authKeys.all, 'mfa'] as const,
+
+  /**
+   * Identities (Google, ...) linked to the current user
+   */
+  linkedAccounts: () => [...authKeys.all, 'linked-accounts'] as const,
 } as const;

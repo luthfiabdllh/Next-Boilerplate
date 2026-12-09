@@ -13,4 +13,8 @@ describe('usersKeys', () => {
     expect(usersKeys.details()).toEqual(['users', 'detail']);
     expect(usersKeys.detail('usr_123')).toEqual(['users', 'detail', 'usr_123']);
   });
+
+  it('scopes invitations under users', () => {
+    expect(usersKeys.invitations()).toEqual(['users', 'invitations']);
+  });
 });

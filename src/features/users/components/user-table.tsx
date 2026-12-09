@@ -11,6 +11,8 @@ import {
   ChevronLeft,
   ChevronRight,
   ShieldCheck,
+  ShieldOff,
+  MailPlus,
   Users as UsersIcon,
 } from 'lucide-react';
 
@@ -41,8 +43,9 @@ import {
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Can } from '@/components/shared/role-guard';
 import { UserFormDialog } from './user-form-dialog';
+import { InviteUserDialog } from './invite-user-dialog';
 import { useUsers } from '../api/use-queries';
-import { useDeleteUser } from '../api/use-mutations';
+import { useDeleteUser, useResetUserMfa } from '../api/use-mutations';
 import type { UserEntity, UserFilterDTO } from '../types';
 
 export function UserTable() {
@@ -61,8 +64,12 @@ export function UserTable() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false);
   const [userToDelete, setUserToDelete] = React.useState<UserEntity | null>(null);
 
+  const [inviteOpen, setInviteOpen] = React.useState(false);
+  const [userToResetMfa, setUserToResetMfa] = React.useState<UserEntity | null>(null);
+
   const { data, isLoading } = useUsers(filters);
   const deleteMutation = useDeleteUser();
+  const resetMfaMutation = useResetUserMfa();
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }));
@@ -109,6 +116,17 @@ export function UserTable() {
       await deleteMutation.mutateAsync(userToDelete.id);
       toast.success('User deleted successfully');
       setUserToDelete(null);
+    } catch {
+      // Handled in mutation
+    }
+  };
+
+  const confirmResetMfa = async () => {
+    if (!userToResetMfa) return;
+    try {
+      await resetMfaMutation.mutateAsync(userToResetMfa.id);
+      toast.success(`Two-factor authentication reset for ${userToResetMfa.email}`);
+      setUserToResetMfa(null);
     } catch {
       // Handled in mutation
     }
@@ -180,13 +198,21 @@ export function UserTable() {
           </div>
         </div>
 
-        {/* Action Button: Add User (RBAC Guarded) */}
-        <Can permission="users:create">
-          <Button onClick={handleCreate} className="shrink-0 gap-1.5">
-            <Plus size={16} />
-            <span>Add User</span>
-          </Button>
-        </Can>
+        {/* Action Buttons (RBAC Guarded) */}
+        <div className="flex shrink-0 gap-2">
+          <Can permission="users:invite">
+            <Button variant="outline" onClick={() => setInviteOpen(true)} className="gap-1.5">
+              <MailPlus size={16} />
+              <span>Invite</span>
+            </Button>
+          </Can>
+          <Can permission="users:create">
+            <Button onClick={handleCreate} className="shrink-0 gap-1.5">
+              <Plus size={16} />
+              <span>Add User</span>
+            </Button>
+          </Can>
+        </div>
       </div>
 
       {/* Data Table */}
@@ -290,6 +316,13 @@ export function UserTable() {
                             <Pencil className="mr-2 h-4 w-4" />
                             <span>Edit</span>
                           </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => setUserToResetMfa(user)}
+                            className="cursor-pointer"
+                          >
+                            <ShieldOff className="mr-2 h-4 w-4" />
+                            <span>Reset 2FA</span>
+                          </DropdownMenuItem>
                         </Can>
                         <Can permission="users:delete">
                           <DropdownMenuItem
@@ -355,7 +388,7 @@ export function UserTable() {
                 <ChevronLeft size={14} />
               </Button>
               <span className="px-2">
-                Page {meta.page} of {meta.totalPages}
+                Page {meta.page} of {Math.max(meta.totalPages, 1)}
               </span>
               <Button
                 variant="outline"
@@ -384,12 +417,26 @@ export function UserTable() {
         open={deleteConfirmOpen}
         onOpenChange={setDeleteConfirmOpen}
         title="Delete user"
-        description="Are you sure you want to delete this user? This action cannot be undone."
+        description="The user is signed out everywhere and can no longer sign in. Their email can be used for a new account."
         confirmLabel="Delete"
         variant="destructive"
         isLoading={deleteMutation.isPending}
         onConfirm={confirmDelete}
       />
+
+      {/* Confirm Dialog for 2FA reset (lost authenticator) */}
+      <ConfirmDialog
+        open={userToResetMfa !== null}
+        onOpenChange={(open) => !open && setUserToResetMfa(null)}
+        title="Reset two-factor authentication"
+        description={`Turns off 2FA for ${userToResetMfa?.email ?? 'this user'} and signs them out everywhere. If their role requires 2FA, they set it up again at their next sign-in.`}
+        confirmLabel="Reset 2FA"
+        variant="destructive"
+        isLoading={resetMfaMutation.isPending}
+        onConfirm={confirmResetMfa}
+      />
+
+      <InviteUserDialog open={inviteOpen} onOpenChange={setInviteOpen} />
     </div>
   );
 }

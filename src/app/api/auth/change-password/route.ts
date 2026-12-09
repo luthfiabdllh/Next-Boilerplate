@@ -4,6 +4,11 @@ import { changePasswordSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
 import { backendFetch, backendErrorFromResponse, backendErrorResponse } from '@/lib/backend-fetch';
 
+/**
+ * POST /api/auth/change-password
+ *
+ * The backend keeps this session and signs out every other one.
+ */
 export async function POST(request: NextRequest) {
   const auth = await authorize();
   if (!auth.ok) return auth.response;
@@ -24,9 +29,7 @@ export async function POST(request: NextRequest) {
         newPassword: result.data.newPassword,
       },
     });
-
     if (!res.ok) return backendErrorFromResponse(res);
-
     return apiSuccess({ success: true });
   } catch (error) {
     return backendErrorResponse(error);

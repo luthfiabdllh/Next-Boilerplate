@@ -35,7 +35,9 @@ export function RegisterForm() {
   const onSubmit = async (data: RegisterDTO) => {
     try {
       await registerMutation.mutateAsync(data);
-      toast.success('Account created successfully! Please sign in.');
+      toast.success('Account created! Check your email to verify your address, then sign in.', {
+        duration: 8000,
+      });
       router.push('/login');
     } catch (err: unknown) {
       toast.error(formatApiError(err, 'Failed to create account'));

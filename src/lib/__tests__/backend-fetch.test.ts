@@ -11,8 +11,14 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('@/env', () => ({ env: { BACKEND_API_URL: 'https://backend.test' } }));
 
-const { backendFetch, backendErrorFromResponse, backendErrorResponse, BackendTimeoutError } =
-  await import('@/lib/backend-fetch');
+const {
+  backendFetch,
+  backendErrorFromResponse,
+  backendErrorResponse,
+  BackendTimeoutError,
+  readBackendData,
+  forwardBackendResponse,
+} = await import('@/lib/backend-fetch');
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -63,9 +69,18 @@ describe('backendFetch', () => {
   it('serializes the json option', async () => {
     await backendFetch('/products', { method: 'POST', json: { name: 'A' } });
 
-    const { init } = lastCall();
+    const { init, headers } = lastCall();
     expect(init.method).toBe('POST');
     expect(init.body).toBe('{"name":"A"}');
+    expect(headers['Content-Type']).toBe('application/json');
+  });
+
+  it('sends no JSON content type without a body (Fastify rejects empty JSON)', async () => {
+    await backendFetch('/auth/logout', { method: 'POST' });
+
+    const { init, headers } = lastCall();
+    expect(init.body).toBeUndefined();
+    expect(headers['Content-Type']).toBeUndefined();
   });
 
   it('throws BackendTimeoutError when the request exceeds timeoutMs', async () => {
@@ -110,6 +125,45 @@ describe('backendErrorFromResponse', () => {
     const res = await backendErrorFromResponse(new Response('nope', { status: 400 }));
 
     expect((await res.json()).error.message).toBe('Request failed');
+  });
+});
+
+describe('backend envelope', () => {
+  const envelope = (body: object, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  it('reads data and meta from the backend envelope', async () => {
+    const { data, meta } = await readBackendData<{ id: string }[]>(
+      envelope({
+        success: true,
+        data: [{ id: 'u1' }],
+        meta: { page: 1, limit: 10, total: 1, totalPages: 1 },
+      }),
+    );
+    expect(data).toEqual([{ id: 'u1' }]);
+    expect(meta).toEqual({ page: 1, limit: 10, total: 1, totalPages: 1 });
+  });
+
+  it('forwards success with the backend status, and errors with their code', async () => {
+    const ok = await forwardBackendResponse(envelope({ success: true, data: { id: 'u1' } }, 201));
+    expect(ok.status).toBe(201);
+    expect(await ok.json()).toEqual({ success: true, data: { id: 'u1' } });
+
+    const conflict = await forwardBackendResponse(
+      envelope(
+        {
+          success: false,
+          error: { code: 'CONCURRENCY_CONFLICT', message: 'Stale', details: { v: 1 } },
+        },
+        409,
+      ),
+    );
+    expect(conflict.status).toBe(409);
+    expect((await conflict.json()).error).toEqual({
+      code: 'CONCURRENCY_CONFLICT',
+      message: 'Stale',
+      details: { v: 1 },
+    });
   });
 });
 

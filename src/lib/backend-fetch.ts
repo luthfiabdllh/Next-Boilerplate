@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { env } from '@/env';
-import { apiError } from '@/lib/api-response';
+import { apiError, apiSuccess, type ApiMeta } from '@/lib/api-response';
 
 const DEFAULT_TIMEOUT_MS = 9000;
 
@@ -58,7 +58,8 @@ export async function backendFetch(
       cache: 'no-store',
       ...init,
       headers: {
-        'Content-Type': 'application/json',
+        // Only with a body: Fastify rejects an empty JSON body (400)
+        ...(json === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
         ...headers,
       },
@@ -75,18 +76,53 @@ export async function backendFetch(
   }
 }
 
+/** The backend's response envelope (same shape as this BFF's). */
+interface BackendEnvelope<T> {
+  success: boolean;
+  data?: T;
+  meta?: ApiMeta;
+  error?: { code?: string | number; message?: string; details?: unknown };
+}
+
+/**
+ * Reads `data` (and `meta`) from a successful backend response. The backend
+ * wraps every JSON response in `{ success, data, meta? }`.
+ */
+export async function readBackendData<T>(res: Response): Promise<{ data: T; meta?: ApiMeta }> {
+  const payload = (await res.json()) as BackendEnvelope<T>;
+  return { data: payload.data as T, meta: payload.meta };
+}
+
+/**
+ * Forwards a backend response as-is through the BFF envelope: errors are
+ * mapped with `backendErrorFromResponse()`, `data` / `meta` are passed on.
+ * For Route Handlers that only proxy (no cookies, no reshaping).
+ */
+export async function forwardBackendResponse(res: Response) {
+  if (!res.ok) return backendErrorFromResponse(res);
+  const { data, meta } = await readBackendData<unknown>(res);
+  return apiSuccess(data ?? null, meta, res.status);
+}
+
 /**
  * Converts a non-OK backend response into the standard API error envelope.
- * 4xx errors keep their status and message; 5xx become 502.
+ * 4xx errors keep their status, message, stable `code` (e.g.
+ * `AUTH_INVALID_CREDENTIALS`) and `details`; 5xx become 502.
  */
 export async function backendErrorFromResponse(res: Response) {
   if (res.status >= 500) {
     return apiError('Upstream service error', 502, 502);
   }
 
-  const payload = await res.json().catch(() => null);
+  const payload = (await res.json().catch(() => null)) as
+    (BackendEnvelope<never> & { message?: string }) | null;
   const message = payload?.error?.message ?? payload?.message ?? 'Request failed';
-  return apiError(String(message), res.status, res.status);
+  return apiError(
+    String(message),
+    payload?.error?.code ?? res.status,
+    res.status,
+    payload?.error?.details,
+  );
 }
 
 /**

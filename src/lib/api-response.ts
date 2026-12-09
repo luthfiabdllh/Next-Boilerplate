@@ -16,17 +16,25 @@ export interface PaginationMeta {
   totalPages: number;
 }
 
+/** Cursor pagination (`limit` + opaque `nextCursor`), e.g. audit logs. */
+export interface CursorMeta {
+  limit: number;
+  nextCursor: string | null;
+}
+
+export type ApiMeta = PaginationMeta | CursorMeta;
+
 export interface ApiErrorPayload {
   code: string | number;
   message: string;
   details?: unknown;
 }
 
-export interface ApiResponse<T = unknown> {
+export interface ApiResponse<T = unknown, M extends ApiMeta = PaginationMeta> {
   success: boolean;
   data?: T;
   error?: ApiErrorPayload;
-  meta?: PaginationMeta;
+  meta?: M;
 }
 
 /**
@@ -34,9 +42,9 @@ export interface ApiResponse<T = unknown> {
  */
 export function apiSuccess<T>(
   data: T,
-  meta?: PaginationMeta,
+  meta?: ApiMeta,
   status = 200,
-): NextResponse<ApiResponse<T>> {
+): NextResponse<ApiResponse<T, ApiMeta>> {
   return NextResponse.json(
     {
       success: true,

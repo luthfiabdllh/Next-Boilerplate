@@ -19,7 +19,14 @@ import { isAuthBypassEnabled } from '@/lib/auth-bypass';
 const ALLOWED_ORIGINS = env.ALLOWED_ORIGINS.split(',').map((o) => o.trim());
 
 /** Pages reachable without an access_token cookie. */
-const PUBLIC_PATHS = ['/login', '/register', '/forgot-password'];
+const PUBLIC_PATHS = [
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/accept-invite',
+];
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

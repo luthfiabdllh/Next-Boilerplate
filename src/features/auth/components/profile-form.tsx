@@ -2,6 +2,7 @@
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
@@ -11,32 +12,43 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { apiErrorCode, formatApiError } from '@/lib/format-api-error';
 
 interface ProfileFormProps {
-  user: User;
+  /** From the backend (`/auth/me`), including its `version`. */
+  user: User & { version: number };
 }
 
 export function ProfileForm({ user }: ProfileFormProps) {
+  const router = useRouter();
   const updateProfileMutation = useUpdateProfile();
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<UpdateProfileDTO>({
     resolver: zodResolver(updateProfileSchema),
     defaultValues: {
       name: user.name,
-      email: user.email,
+      version: user.version,
     },
   });
 
   const onSubmit = async (data: UpdateProfileDTO) => {
     try {
-      await updateProfileMutation.mutateAsync(data);
+      const updated = await updateProfileMutation.mutateAsync(data);
+      // The next save must send the new version.
+      reset({ name: updated.name, version: updated.version ?? data.version + 1 });
       toast.success('Profile updated successfully');
-    } catch {
-      // Handled in mutation onError
+    } catch (error) {
+      if (apiErrorCode(error) === 'CONCURRENCY_CONFLICT') {
+        toast.error('Your profile was changed elsewhere. The latest version has been loaded.');
+        router.refresh();
+        return;
+      }
+      toast.error(formatApiError(error));
     }
   };
 
@@ -72,22 +84,10 @@ export function ProfileForm({ user }: ProfileFormProps) {
         )}
       </div>
 
-      {/* Email Field */}
+      {/* Email (identifies the account; not editable) */}
       <div className="space-y-1.5">
         <Label htmlFor="profile-email">Email Address</Label>
-        <Input
-          id="profile-email"
-          type="email"
-          disabled={isPending}
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? 'profile-email-error' : undefined}
-          {...register('email')}
-        />
-        {errors.email && (
-          <p id="profile-email-error" className="text-xs text-destructive" role="alert">
-            {errors.email.message}
-          </p>
-        )}
+        <Input id="profile-email" type="email" value={user.email} readOnly disabled />
       </div>
 
       <Button type="submit" disabled={isPending || !isDirty} className="mt-2">

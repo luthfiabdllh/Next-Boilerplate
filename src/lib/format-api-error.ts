@@ -30,3 +30,15 @@ export function formatApiError(
 
   return fallbackMessage;
 }
+
+/**
+ * The stable error code of a BFF/backend error (e.g. `AUTH_EMAIL_NOT_VERIFIED`,
+ * `CONCURRENCY_CONFLICT`) — branch on it, never on messages.
+ */
+export function apiErrorCode(error: unknown): string | undefined {
+  if (axios.isAxiosError(error)) {
+    const code = error.response?.data?.error?.code;
+    if (typeof code === 'string') return code;
+  }
+  return undefined;
+}

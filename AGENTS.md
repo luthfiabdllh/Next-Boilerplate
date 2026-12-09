@@ -33,11 +33,11 @@ npm run typecheck && npm run lint && npm run format:check && npm run test:unit
 
 ### Adding a feature domain (e.g. `products`)
 
-`users` is the reference CRUD feature (table, filters, dialog, RBAC). Copy its **structure** — but its Route Handlers are MOCK, so take the backend calls from `src/app/api/auth/*`.
+`users` is the reference CRUD feature (table, filters, dialog, RBAC, optimistic locking), wired to the real backend. Copy it.
 
 1. `src/features/products/types/index.ts` — Zod schemas + inferred types (+ `__tests__/schema.test.ts`).
 2. `src/features/products/api/query-keys.ts` — key factory like `usersKeys` (+ test).
-3. `src/app/api/products/route.ts` (+ `[id]/route.ts`) — BFF: `authorize('<permission>')` → Zod `safeParse` → `backendFetch()` → `apiSuccess()` / `apiError()`.
+3. `src/app/api/products/route.ts` (+ `[id]/route.ts`) — BFF: `proxyToBackend(request, { permission, method, path, body })` from `src/lib/backend-proxy.ts` (= `authorize()` → Zod → `backendFetch()` → `forwardBackendResponse()`). Dynamic params: `ctx: RouteContext<'/api/products/[id]'>`.
 4. `src/features/products/api/use-queries.ts` / `use-mutations.ts` — `apiClient` + TanStack Query; invalidate with the key factory.
 5. `src/features/products/api/server-fetch.ts` (optional, `server-only`) — `backendFetch()` for RSC prefetch with `HydrationBoundary`.
 6. `src/features/products/components/` — forms/tables; wrap actions in `<Can permission="...">`.
@@ -48,23 +48,33 @@ npm run typecheck && npm run lint && npm run format:check && npm run test:unit
 
 ### Mock / demo code
 
-Everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`) is demo data to replace per project: users Route Handlers + `data.ts`, dashboard widgets in `src/components/dashboard/`. Placeholder sidebar items (Orders, Products, ...) point to `/dashboard`. Branding: app name/description in `src/config/site.ts`, logo in `src/components/shared/brand-mark.tsx`, favicon in `src/app/icon.svg` — never hard-code the app name elsewhere.
+Everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`) is demo data to replace per project: dashboard widgets in `src/components/dashboard/`. Placeholder sidebar items (Orders, Products, ...) point to `/dashboard`. Branding: app name/description in `src/config/site.ts`, logo in `src/components/shared/brand-mark.tsx`, favicon in `src/app/icon.svg` — never hard-code the app name elsewhere.
 
 ### Backend contract
 
-The BFF expects the backend (`BACKEND_API_URL`) to provide:
+The BFF is built for **`nest-boilerplate`** (`BACKEND_API_URL=http://localhost:4000/v1`). Rules:
 
-| Endpoint                          | Auth                 | Returns                                                               |
-| --------------------------------- | -------------------- | --------------------------------------------------------------------- |
-| `POST /auth/login`                | none                 | `{ accessToken, refreshToken, user }`                                 |
-| `POST /auth/refresh`              | Bearer refresh token | `{ accessToken, refreshToken? }` (send a new refresh token to rotate) |
-| `POST /auth/logout`               | Bearer access token  | any 2xx — revoke this session's refresh tokens                        |
-| `POST /auth/register`             | none                 | created user                                                          |
-| `POST /auth/forgot-password`      | none                 | any 2xx                                                               |
-| `GET /auth/me` / `PATCH /auth/me` | Bearer access token  | `User`                                                                |
-| `POST /auth/change-password`      | Bearer access token  | any 2xx                                                               |
+- Every backend response is an envelope `{ success, data, error: { code, message, details?, requestId }, meta? }`. Read it with `readBackendData()` / `forwardBackendResponse()` (`src/lib/backend-fetch.ts`) — never `res.json()` directly.
+- `error.code` is a stable string (`AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED` 423, `AUTH_EMAIL_NOT_VERIFIED` 403, `AUTH_MFA_CODE_INVALID`, `CONCURRENCY_CONFLICT` 409, `VERSION_REQUIRED` 428, `VALIDATION_FAILED` 422, ...). The BFF passes it through; client code branches with `apiErrorCode()`.
+- Updates send the entity's `version` (optimistic locking): missing → 428, stale → 409 `CONCURRENCY_CONFLICT` (reload and retry).
+- Lists: offset meta `{ page, limit, total, totalPages }`; the audit log uses cursor meta `{ limit, nextCursor }`.
+- Response types: `npm run api:types` regenerates `src/types/backend-api.ts` from the backend OpenAPI (`/docs-json` or an exported `openapi.json`).
 
-JWTs carry `userId`, `email`, `role`, optional `name`. Verification (`src/lib/verify-session.ts`) uses `JWT_JWKS_URL` (RS256/ES256/EdDSA, preferred) or `JWT_SECRET` (HS256), plus `JWT_ISSUER` / `JWT_AUDIENCE` when set.
+Sign-in (`POST /auth/login`, `/auth/oauth/:provider`, `/auth/mfa/verify`) returns a step:
+
+| `status`             | Backend also returns           | BFF does                                                                       |
+| -------------------- | ------------------------------ | ------------------------------------------------------------------------------ |
+| `authenticated`      | tokens, user, `trustedDevice?` | sets auth cookies (+ trusted-device cookie) → `{ status, user }`               |
+| `mfa_required`       | `mfaToken`                     | stores it in an httpOnly cookie (path `/api/auth/mfa`) → `{ status }`          |
+| `mfa_setup_required` | `mfaToken`                     | same; the client runs forced setup (`/api/auth/mfa/enroll/start` → `/confirm`) |
+
+Cookies (all `httpOnly`, via `auth-cookies.ts`): `access_token`, `refresh_token` (path `/api/auth/refresh`), MFA challenge (path `/api/auth/mfa`), trusted device (path `/api/auth`, `TRUSTED_DEVICE_TTL`), OAuth transaction (path `/api/auth/oauth`, 10 min, single use).
+
+OAuth (Google): `GET /api/auth/oauth/[provider]?next=` builds state + nonce + PKCE and redirects to the provider; the callback checks `state` and posts `{ code, codeVerifier, redirectUri, nonce }` to the backend, then redirects to `next`, `/login?step=<mfa status>`, or `/login?error=<CODE>`. The redirect URI is `<NEXT_PUBLIC_APP_URL>/api/auth/oauth/<provider>/callback` — register it with the provider and in the backend's allow-list. The button only shows when `/auth/oauth/providers` lists the provider.
+
+Pages opened from backend emails (public in `proxy.ts`): `/verify-email?token=`, `/reset-password?token=` (`&setup=1` for a first password), `/accept-invite?token=`.
+
+JWTs (RS256 via `JWT_JWKS_URL`, issuer/audience checked) carry `userId`, `email`, `role`, `name`, `sid`. `JWT_SECRET` (HS256) remains only for other backends.
 
 ## Proxy, NOT Middleware
 
@@ -173,6 +183,7 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 - Do not place Playwright spec files inside `src/` — Vitest will try to run them and fail.
 - `server-only` is aliased to a stub in `vitest.config.ts`, so server helpers can be unit-tested with mocks (see `authorize.test.ts`, `backend-fetch.test.ts`, `verify-session.test.ts`). Tests that use Node crypto/`jose` need `// @vitest-environment node` at the top (jsdom's typed arrays come from another realm).
 - `proxy.ts`, Route Handlers, and `api-client.ts` are excluded from Vitest coverage — they are covered by the Playwright smoke suite.
+- `e2e/backend.spec.ts` runs against a real `nest-boilerplate` (seeded admin, no 2FA) only when `E2E_BACKEND=1`; it is skipped otherwise.
 
 ### E2E strategy (hybrid)
 

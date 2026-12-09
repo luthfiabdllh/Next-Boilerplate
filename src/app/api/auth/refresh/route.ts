@@ -1,6 +1,7 @@
 import { apiSuccess, apiError } from '@/lib/api-response';
-import { backendFetch, backendErrorResponse } from '@/lib/backend-fetch';
+import { backendFetch, backendErrorResponse, readBackendData } from '@/lib/backend-fetch';
 import { clearAuthCookies, getRefreshToken, setAuthCookies } from '@/lib/auth-cookies';
+import type { AuthTokens } from '@/types/backend-api';
 
 /**
  * POST /api/auth/refresh
@@ -25,13 +26,13 @@ export async function POST() {
     });
 
     if (!res.ok) {
-      // Refresh token is expired or revoked — force logout
+      // Refresh token is expired, revoked or reused — force logout
       await clearAuthCookies();
       return apiError('Refresh token expired', 401, 401);
     }
 
-    const data = await res.json();
-    // Refresh-token rotation: store the new refresh token when the backend issues one
+    const { data } = await readBackendData<AuthTokens>(res);
+    // Refresh-token rotation: the backend issues a new refresh token every time
     await setAuthCookies({
       accessToken: data.accessToken,
       refreshToken: data.refreshToken,

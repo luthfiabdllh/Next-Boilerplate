@@ -5,78 +5,125 @@ import { apiClient } from '@/lib/api-client';
 import { authKeys } from './query-keys';
 import { toast } from 'sonner';
 import { formatApiError } from '@/lib/format-api-error';
+import type { ApiResponse } from '@/lib/api-response';
 import type {
-  LoginDTO,
-  RegisterDTO,
-  ForgotPasswordDTO,
-  UpdateProfileDTO,
+  AcceptInvitationDTO,
   ChangePasswordDTO,
+  DisableMfaDTO,
+  ForgotPasswordDTO,
+  LoginDTO,
+  MfaCodeDTO,
+  RegisterDTO,
+  ResetPasswordDTO,
+  SignInStep,
+  UpdateProfileDTO,
   User,
-  AuthResponse,
+  VerifyMfaDTO,
 } from '../types';
 
-// ─── Login ────────────────────────────────────────────────────────────────
+/** Unwraps `{ success, data }` from a BFF response. */
+async function post<T>(url: string, body?: unknown): Promise<T> {
+  const { data } = await apiClient.post<ApiResponse<T>>(url, body);
+  return data.data as T;
+}
+
+/** Stores the user after a completed sign-in step. */
+function useOnSignedIn() {
+  const queryClient = useQueryClient();
+  return (step: SignInStep | null | undefined) => {
+    if (step?.status === 'authenticated') {
+      queryClient.setQueryData<User>(authKeys.currentUser(), step.user);
+    }
+  };
+}
+
+// ─── Login (two steps when 2FA is on) ──────────────────────────────────────
 
 /**
- * Login mutation — calls the BFF Route Handler which sets the httpOnly cookie.
- * On success, populates the currentUser cache.
+ * Password sign-in. Resolves with the next step: `authenticated`, or
+ * `mfa_required` / `mfa_setup_required` (the BFF keeps the pending 2FA token
+ * in an httpOnly cookie). Errors carry a stable `error.code`
+ * (AUTH_INVALID_CREDENTIALS, AUTH_ACCOUNT_LOCKED, AUTH_EMAIL_NOT_VERIFIED, ...).
  */
 export const useLogin = () => {
-  const queryClient = useQueryClient();
-
+  const onSignedIn = useOnSignedIn();
   return useMutation({
-    mutationFn: async (credentials: LoginDTO): Promise<AuthResponse> => {
-      const { data } = await apiClient.post<AuthResponse>('/auth/login', credentials);
-      return data;
-    },
-    onSuccess: (response) => {
-      if (response.success && response.data?.user) {
-        queryClient.setQueryData<User>(authKeys.currentUser(), response.data.user);
-      }
-    },
-    onError: () => {
-      // Error display is handled by the form component via mutation state
-    },
+    mutationFn: (credentials: LoginDTO) => post<SignInStep>('/auth/login', credentials),
+    onSuccess: onSignedIn,
   });
 };
 
-// ─── Register ─────────────────────────────────────────────────────────────
-
-export const useRegister = () => {
+/** Second step: a 2FA code or a recovery code. */
+export const useVerifyMfa = () => {
+  const onSignedIn = useOnSignedIn();
   return useMutation({
-    mutationFn: async (payload: RegisterDTO) => {
-      const { data } = await apiClient.post('/auth/register', payload);
-      return data;
-    },
+    mutationFn: (payload: VerifyMfaDTO) => post<SignInStep>('/auth/mfa/verify', payload),
+    onSuccess: onSignedIn,
   });
 };
 
-// ─── Forgot Password ──────────────────────────────────────────────────────
+export interface MfaSetup {
+  secret: string;
+  otpauthUrl: string;
+}
 
-export const useForgotPassword = () => {
+/** Forced 2FA setup during sign-in (`mfa_setup_required`). */
+export const useStartForcedMfaSetup = () =>
+  useMutation({ mutationFn: () => post<MfaSetup>('/auth/mfa/enroll/start') });
+
+export const useConfirmForcedMfaSetup = () => {
+  const onSignedIn = useOnSignedIn();
   return useMutation({
-    mutationFn: async (payload: ForgotPasswordDTO) => {
-      const { data } = await apiClient.post('/auth/forgot-password', payload);
-      return data;
-    },
+    mutationFn: (payload: MfaCodeDTO) =>
+      post<{ recoveryCodes: string[]; signIn: SignInStep | null }>(
+        '/auth/mfa/enroll/confirm',
+        payload,
+      ),
+    onSuccess: (result) => onSignedIn(result.signIn),
   });
 };
+
+// ─── Sign-up and email links ───────────────────────────────────────────────
+
+export const useRegister = () =>
+  useMutation({ mutationFn: (payload: RegisterDTO) => post<User>('/auth/register', payload) });
+
+export const useForgotPassword = () =>
+  useMutation({
+    mutationFn: (payload: ForgotPasswordDTO) => post('/auth/forgot-password', payload),
+  });
+
+export const useResetPassword = () =>
+  useMutation({
+    mutationFn: (payload: ResetPasswordDTO) => post('/auth/reset-password', payload),
+  });
+
+export const useVerifyEmail = () =>
+  useMutation({ mutationFn: (token: string) => post('/auth/verify-email', { token }) });
+
+export const useResendVerification = () =>
+  useMutation({
+    mutationFn: (email: string) => post('/auth/verify-email/resend', { email }),
+  });
+
+export const useAcceptInvitation = () =>
+  useMutation({
+    mutationFn: (payload: AcceptInvitationDTO) => post<User>('/auth/invitations/accept', payload),
+  });
 
 // ─── Profile Update ───────────────────────────────────────────────────────
 
+/** Errors (incl. 409 CONCURRENCY_CONFLICT) are handled by the form. */
 export const useUpdateProfile = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (payload: UpdateProfileDTO): Promise<User> => {
-      const { data } = await apiClient.patch<{ data: User }>('/auth/profile', payload);
-      return data.data;
+      const { data } = await apiClient.patch<ApiResponse<User>>('/auth/profile', payload);
+      return data.data as User;
     },
     onSuccess: (updatedUser) => {
       queryClient.setQueryData<User>(authKeys.currentUser(), updatedUser);
-    },
-    onError: (error) => {
-      toast.error(formatApiError(error));
     },
   });
 };
@@ -85,13 +132,52 @@ export const useUpdateProfile = () => {
 
 export const useChangePassword = () => {
   return useMutation({
-    mutationFn: async (payload: ChangePasswordDTO) => {
-      const { data } = await apiClient.post('/auth/change-password', payload);
-      return data;
-    },
+    mutationFn: (payload: ChangePasswordDTO) => post('/auth/change-password', payload),
     onError: (error) => {
       toast.error(formatApiError(error));
     },
+  });
+};
+
+// ─── Two-factor authentication (signed in) ─────────────────────────────────
+
+export const useStartMfaSetup = () =>
+  useMutation({ mutationFn: () => post<MfaSetup>('/auth/mfa/setup') });
+
+export const useEnableMfa = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: MfaCodeDTO) =>
+      post<{ recoveryCodes: string[] }>('/auth/mfa/enable', payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.mfa() }),
+  });
+};
+
+export const useDisableMfa = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: DisableMfaDTO) => post('/auth/mfa/disable', payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.mfa() }),
+  });
+};
+
+export const useRegenerateRecoveryCodes = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: MfaCodeDTO) =>
+      post<{ recoveryCodes: string[] }>('/auth/mfa/recovery-codes', payload),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.mfa() }),
+  });
+};
+
+export const useUnlinkAccount = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await apiClient.delete(`/auth/oauth/accounts/${id}`);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: authKeys.linkedAccounts() }),
+    onError: (error) => toast.error(formatApiError(error)),
   });
 };
 

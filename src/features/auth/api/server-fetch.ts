@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import type { User } from '../types';
-import { backendFetch } from '@/lib/backend-fetch';
+import { backendFetch, readBackendData } from '@/lib/backend-fetch';
 import { DEV_USER, isAuthBypassEnabled } from '@/lib/auth-bypass';
 
 /**
@@ -22,7 +22,7 @@ export async function getCurrentUserServer(): Promise<User | null> {
     const response = await backendFetch('/auth/me', { timeoutMs: 8000 });
     if (!response.ok) return null;
 
-    return (await response.json()) as User;
+    return (await readBackendData<User>(response)).data;
   } catch {
     return null;
   }

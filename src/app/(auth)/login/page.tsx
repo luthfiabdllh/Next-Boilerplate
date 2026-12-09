@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { LoginForm } from '@/features/auth/components/login-form';
+import { LoginFlow } from '@/features/auth/components/login-flow';
+import { OAUTH_ERROR_MESSAGES, OAuthButtons } from '@/features/auth/components/oauth-buttons';
+import { getOAuthProviders } from '@/features/auth/api/oauth-providers';
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BrandMark } from '@/components/shared/brand-mark';
@@ -16,7 +18,15 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const redirectTo = safeRedirectPath((await searchParams).next);
+  const params = await searchParams;
+  const redirectTo = safeRedirectPath(params.next);
+  // After a provider redirect: a 2FA step to resume, or an error code
+  const initialStep =
+    params.step === 'mfa_required' || params.step === 'mfa_setup_required'
+      ? params.step
+      : undefined;
+  const oauthError = typeof params.error === 'string' ? OAUTH_ERROR_MESSAGES[params.error] : null;
+  const providers = initialStep ? [] : await getOAuthProviders();
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
@@ -34,8 +44,17 @@ export default async function LoginPage({
             <CardTitle className="sr-only">Login form</CardTitle>
             <CardDescription className="sr-only">Enter your credentials to sign in</CardDescription>
           </CardHeader>
-          <CardContent>
-            <LoginForm redirectTo={redirectTo} />
+          <CardContent className="space-y-5">
+            {oauthError && (
+              <p
+                role="alert"
+                className="rounded-md border border-destructive/50 p-3 text-sm text-destructive"
+              >
+                {oauthError}
+              </p>
+            )}
+            <LoginFlow redirectTo={redirectTo} initialStep={initialStep} />
+            <OAuthButtons providers={providers} next={redirectTo} />
           </CardContent>
         </Card>
 

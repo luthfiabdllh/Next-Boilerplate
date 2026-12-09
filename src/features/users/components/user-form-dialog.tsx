@@ -77,7 +77,14 @@ export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps
   const onSubmit = async (data: CreateUserDTO) => {
     try {
       if (isEditing && user) {
-        await updateUserMutation.mutateAsync({ ...data, id: user.id });
+        // Email can't change; `version` makes a concurrent edit fail (409) instead of overwriting it.
+        await updateUserMutation.mutateAsync({
+          id: user.id,
+          name: data.name,
+          role: data.role,
+          status: data.status,
+          version: user.version,
+        });
         toast.success('User updated successfully');
       } else {
         await createUserMutation.mutateAsync(data);
@@ -129,7 +136,8 @@ export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps
               id="user-email"
               type="email"
               placeholder="Enter email address"
-              disabled={isPending}
+              // The email identifies the account and can't be changed afterwards
+              disabled={isPending || isEditing}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'user-email-error' : undefined}
               {...register('email')}

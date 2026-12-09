@@ -27,6 +27,19 @@ export function formatDate(isoDate: string, style: DashboardDateStyle): string {
   });
 }
 
+/** A timestamp (ISO-8601 instant) in the viewer's timezone, e.g. "Dec 9, 2026, 3:04 PM". */
+export function formatDateTime(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString(DASHBOARD_LOCALE, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
 /** X-axis for range charts: weekday when showing ~a week, otherwise month + day. */
 export function formatChartAxisTick(isoDate: string, periodDays: number): string {
   const date = parseIsoCalendarDate(isoDate);

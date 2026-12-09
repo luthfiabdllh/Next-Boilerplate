@@ -1,5 +1,5 @@
 {
-  "name": "my-next-template",
+  "name": "next-boilerplate",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -17,7 +17,8 @@
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "prepare": "husky"
+    "prepare": "husky",
+    "api:types": "node scripts/generate-api-types.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
@@ -31,6 +32,7 @@
     "lucide-react": "^1.89.0",
     "next": "16.5.1",
     "next-themes": "^0.4.6",
+    "qrcode.react": "^4.2.0",
     "radix-ui": "^1.8.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -55,6 +57,7 @@
     "eslint-config-next": "16.5.1",
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
+    "json-schema-to-typescript": "^16.0.0",
     "lint-staged": "^16.4.0",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",

@@ -5,6 +5,10 @@ import {
   forgotPasswordSchema,
   updateProfileSchema,
   changePasswordSchema,
+  resetPasswordSchema,
+  acceptInvitationSchema,
+  verifyMfaSchema,
+  disableMfaSchema,
 } from '@/features/auth/types';
 
 describe('loginSchema (Zod v4)', () => {
@@ -139,12 +143,10 @@ describe('forgotPasswordSchema', () => {
 
 describe('profile & password schemas', () => {
   it('validates updateProfileSchema', () => {
-    expect(updateProfileSchema.safeParse({ name: 'Bob', email: 'bob@example.com' }).success).toBe(
-      true,
-    );
-    expect(updateProfileSchema.safeParse({ name: '', email: 'bob@example.com' }).success).toBe(
-      false,
-    );
+    expect(updateProfileSchema.safeParse({ name: 'Bob', version: 3 }).success).toBe(true);
+    expect(updateProfileSchema.safeParse({ name: '', version: 3 }).success).toBe(false);
+    // The version is required (optimistic locking)
+    expect(updateProfileSchema.safeParse({ name: 'Bob' }).success).toBe(false);
   });
 
   it('validates changePasswordSchema', () => {
@@ -163,5 +165,40 @@ describe('profile & password schemas', () => {
         confirmPassword: 'mismatchpass',
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('email-link and 2FA schemas', () => {
+  const token = 'a'.repeat(43);
+
+  it('validates resetPasswordSchema', () => {
+    const valid = { token, password: 'newpass123', confirmPassword: 'newpass123' };
+    expect(resetPasswordSchema.safeParse(valid).success).toBe(true);
+    expect(resetPasswordSchema.safeParse({ ...valid, confirmPassword: 'other' }).success).toBe(
+      false,
+    );
+    expect(resetPasswordSchema.safeParse({ ...valid, token: 'short' }).success).toBe(false);
+  });
+
+  it('validates acceptInvitationSchema', () => {
+    const valid = { token, name: 'Ann', password: 'newpass123', confirmPassword: 'newpass123' };
+    expect(acceptInvitationSchema.safeParse(valid).success).toBe(true);
+    expect(acceptInvitationSchema.safeParse({ ...valid, name: ' ' }).success).toBe(false);
+  });
+
+  it('verifyMfaSchema takes exactly one of code and recovery code', () => {
+    expect(verifyMfaSchema.safeParse({ code: '123456' }).success).toBe(true);
+    expect(verifyMfaSchema.safeParse({ recoveryCode: 'ABCD-EFGH-IJKL' }).success).toBe(true);
+    expect(verifyMfaSchema.safeParse({}).success).toBe(false);
+    expect(
+      verifyMfaSchema.safeParse({ code: '123456', recoveryCode: 'ABCD-EFGH-IJKL' }).success,
+    ).toBe(false);
+    expect(verifyMfaSchema.safeParse({ code: '12345' }).success).toBe(false);
+    expect(verifyMfaSchema.parse({ code: '123456' }).rememberDevice).toBe(false);
+  });
+
+  it('disableMfaSchema requires a current code', () => {
+    expect(disableMfaSchema.safeParse({ code: '123456', password: 'x' }).success).toBe(true);
+    expect(disableMfaSchema.safeParse({ password: 'x' }).success).toBe(false);
   });
 });

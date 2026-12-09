@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { AxiosError, AxiosHeaders } from 'axios';
-import { formatApiError } from '@/lib/format-api-error';
+import { apiErrorCode, formatApiError } from '@/lib/format-api-error';
 
 describe('formatApiError', () => {
   it('formats Error instance', () => {
@@ -41,5 +41,19 @@ describe('formatApiError', () => {
   it('formats AxiosError with error message fallback', () => {
     const error = new AxiosError('Network Error');
     expect(formatApiError(error)).toBe('Network Error');
+  });
+});
+
+describe('apiErrorCode', () => {
+  it('reads the stable code of an API error', () => {
+    const error = new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+      status: 409,
+      statusText: 'Conflict',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+      data: { success: false, error: { code: 'CONCURRENCY_CONFLICT', message: 'Stale' } },
+    });
+    expect(apiErrorCode(error)).toBe('CONCURRENCY_CONFLICT');
+    expect(apiErrorCode(new Error('x'))).toBeUndefined();
   });
 });

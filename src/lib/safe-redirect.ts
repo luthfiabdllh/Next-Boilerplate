@@ -12,7 +12,13 @@ export const DEFAULT_REDIRECT: Route = '/dashboard';
 export function safeRedirectPath(next: unknown): Route {
   if (typeof next !== 'string' || !next.startsWith('/')) return DEFAULT_REDIRECT;
   if (next.startsWith('//') || next.startsWith('/\\')) return DEFAULT_REDIRECT;
-  if (/^\/(login|register|forgot-password)(\/|\?|$)/.test(next)) return DEFAULT_REDIRECT;
+  if (
+    /^\/(login|register|forgot-password|reset-password|verify-email|accept-invite)(\/|\?|$)/.test(
+      next,
+    )
+  ) {
+    return DEFAULT_REDIRECT;
+  }
   // Validated above to be an internal path; typedRoutes can't know it statically
   return next as Route;
 }

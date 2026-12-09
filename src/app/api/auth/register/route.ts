@@ -1,13 +1,14 @@
 import { type NextRequest } from 'next/server';
 import { registerSchema } from '@/features/auth/types';
-import { apiSuccess, apiError } from '@/lib/api-response';
-import { backendFetch, backendErrorFromResponse, backendErrorResponse } from '@/lib/backend-fetch';
+import { apiError } from '@/lib/api-response';
+import { backendFetch, backendErrorResponse, forwardBackendResponse } from '@/lib/backend-fetch';
 
 /**
  * POST /api/auth/register
  *
  * Validates the payload and forwards it to the backend. Does NOT log the
- * user in — the client redirects to /login afterwards.
+ * user in — the backend emails a verification link when required, and the
+ * client redirects to /login afterwards.
  */
 export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
@@ -28,10 +29,7 @@ export async function POST(request: NextRequest) {
       },
       token: null,
     });
-
-    if (!res.ok) return backendErrorFromResponse(res);
-
-    return apiSuccess(await res.json(), undefined, 201);
+    return forwardBackendResponse(res);
   } catch (error) {
     return backendErrorResponse(error);
   }

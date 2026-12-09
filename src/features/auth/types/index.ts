@@ -61,8 +61,70 @@ export const forgotPasswordSchemaId = z.object({
 });
 
 export const updateProfileSchema = z.object({
-  name: z.string().min(2, { error: 'Name must be at least 2 characters.' }),
+  name: z.string().trim().min(2, { error: 'Name must be at least 2 characters.' }).max(100),
+  /** Optimistic locking: the `version` of the profile being edited. */
+  version: z.number().int().positive(),
+});
+
+const newPassword = z
+  .string()
+  .min(8, { error: 'Password must be at least 8 characters.' })
+  .max(128, { error: 'Password is too long.' });
+
+/** Reset or first-time setup, from an emailed link. */
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(16, { error: 'This link is invalid.' }),
+    password: newPassword,
+    confirmPassword: z.string().min(1, { error: 'Please confirm your password.' }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match.',
+    path: ['confirmPassword'],
+  });
+
+export const acceptInvitationSchema = z
+  .object({
+    token: z.string().min(16, { error: 'This invitation link is invalid.' }),
+    name: z.string().trim().min(2, { error: 'Full name is required.' }).max(100),
+    password: newPassword,
+    confirmPassword: z.string().min(1, { error: 'Please confirm your password.' }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match.',
+    path: ['confirmPassword'],
+  });
+
+export const emailOnlySchema = z.object({
   email: z.email({ error: 'Please enter a valid email address.' }),
+});
+
+export const tokenOnlySchema = z.object({ token: z.string().min(16) });
+
+// ─── Two-factor authentication ──────────────────────────────────────────────
+
+export const totpCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, { error: 'Enter the 6-digit code from your authenticator app.' });
+
+/** Second sign-in step: a TOTP code OR a recovery code. */
+export const verifyMfaSchema = z
+  .object({
+    code: totpCodeSchema.optional(),
+    recoveryCode: z.string().trim().min(8).max(30).optional(),
+    rememberDevice: z.boolean().default(false),
+  })
+  .refine((data) => !!data.code !== !!data.recoveryCode, {
+    message: 'Enter a code or a recovery code.',
+    path: ['code'],
+  });
+
+export const mfaCodeSchema = z.object({ code: totpCodeSchema });
+
+export const disableMfaSchema = z.object({
+  password: z.string().max(128).optional(),
+  code: totpCodeSchema,
 });
 
 export const changePasswordSchema = z
@@ -84,24 +146,11 @@ export const userSchema = z.object({
   email: z.email(),
   name: z.string().min(1),
   role: z.enum(['admin', 'user', 'moderator']).default('user'),
-  createdAt: z.string().datetime().optional(),
-});
-
-export const authResponseSchema = z.object({
-  success: z.boolean(),
-  data: z
-    .object({
-      user: userSchema,
-      accessToken: z.string(),
-      refreshToken: z.string().optional(),
-    })
-    .optional(),
-  error: z
-    .object({
-      code: z.union([z.number(), z.string()]),
-      message: z.string(),
-    })
-    .optional(),
+  status: z.enum(['active', 'inactive']).optional(),
+  /** Optimistic-locking version (send it back with updates). */
+  version: z.number().int().optional(),
+  createdAt: z.iso.datetime().optional(),
+  updatedAt: z.iso.datetime().optional(),
 });
 
 // ─── TypeScript Types ────────────────────────────────────────────────────────
@@ -111,5 +160,13 @@ export type RegisterDTO = z.infer<typeof registerSchema>;
 export type ForgotPasswordDTO = z.infer<typeof forgotPasswordSchema>;
 export type UpdateProfileDTO = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordDTO = z.infer<typeof changePasswordSchema>;
+export type ResetPasswordDTO = z.infer<typeof resetPasswordSchema>;
+export type AcceptInvitationDTO = z.infer<typeof acceptInvitationSchema>;
+export type VerifyMfaDTO = z.input<typeof verifyMfaSchema>;
+export type MfaCodeDTO = z.infer<typeof mfaCodeSchema>;
+export type DisableMfaDTO = z.infer<typeof disableMfaSchema>;
+
+/** A sign-in step as returned by the BFF (tokens stay in httpOnly cookies). */
+export type SignInStep =
+  { status: 'authenticated'; user: User } | { status: 'mfa_required' | 'mfa_setup_required' };
 export type User = z.infer<typeof userSchema>;
-export type AuthResponse = z.infer<typeof authResponseSchema>;

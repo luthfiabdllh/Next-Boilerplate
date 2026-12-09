@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  formatDateTime,
   parseIsoCalendarDate,
   formatDate,
   formatChartAxisTick,
@@ -69,5 +70,17 @@ describe('formater utilities', () => {
   it('formatPercent formats percentage with decimal places', () => {
     expect(formatPercent(3.06, 2)).toBe('3.06%');
     expect(formatPercent(8, 1)).toBe('8.0%');
+  });
+});
+
+describe('formatDateTime', () => {
+  it('formats an ISO instant with date and time', () => {
+    const formatted = formatDateTime('2026-12-09T15:04:00.000Z');
+    expect(formatted).toMatch(/Dec \d{1,2}, 2026/);
+    expect(formatted).toMatch(/\d{1,2}:\d{2}/);
+  });
+
+  it('shows a dash for invalid input', () => {
+    expect(formatDateTime('not a date')).toBe('—');
   });
 });

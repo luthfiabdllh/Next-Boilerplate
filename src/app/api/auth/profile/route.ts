@@ -1,22 +1,22 @@
 import { type NextRequest } from 'next/server';
 import { authorize } from '@/lib/authorize';
 import { updateProfileSchema } from '@/features/auth/types';
-import { apiSuccess, apiError } from '@/lib/api-response';
-import { backendFetch, backendErrorFromResponse, backendErrorResponse } from '@/lib/backend-fetch';
+import { apiError } from '@/lib/api-response';
+import { backendFetch, backendErrorResponse, forwardBackendResponse } from '@/lib/backend-fetch';
 
+/** GET /api/auth/profile — the current user from the backend (includes `version`). */
 export async function GET() {
   const auth = await authorize();
   if (!auth.ok) return auth.response;
-  const { session } = auth;
 
-  return apiSuccess({
-    id: session.userId,
-    email: session.email,
-    name: typeof session.name === 'string' ? session.name : 'User',
-    role: session.role ?? 'user',
-  });
+  try {
+    return forwardBackendResponse(await backendFetch('/auth/me'));
+  } catch (error) {
+    return backendErrorResponse(error);
+  }
 }
 
+/** PATCH /api/auth/profile — `{ name, version }`; 409 when edited elsewhere meanwhile. */
 export async function PATCH(request: NextRequest) {
   const auth = await authorize();
   if (!auth.ok) return auth.response;
@@ -31,9 +31,7 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const res = await backendFetch('/auth/me', { method: 'PATCH', json: result.data });
-    if (!res.ok) return backendErrorFromResponse(res);
-
-    return apiSuccess(await res.json());
+    return forwardBackendResponse(res);
   } catch (error) {
     return backendErrorResponse(error);
   }

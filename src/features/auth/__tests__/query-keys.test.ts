@@ -18,6 +18,11 @@ describe('authKeys query factory', () => {
     expect(key).toContain('session');
   });
 
+  it('scopes 2FA and linked accounts under auth', () => {
+    expect(authKeys.mfa()).toEqual(['auth', 'mfa']);
+    expect(authKeys.linkedAccounts()).toEqual(['auth', 'linked-accounts']);
+  });
+
   it('returns stable (same) arrays each call', () => {
     const key1 = authKeys.currentUser();
     const key2 = authKeys.currentUser();

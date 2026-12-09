@@ -2,14 +2,16 @@
 
 import type { Route } from 'next';
 import Link from 'next/link';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Loader2, Mail, Lock } from 'lucide-react';
 
-import { loginSchema, type LoginDTO } from '../types';
-import { useLogin } from '../api/use-mutations';
+import { loginSchema, type LoginDTO, type SignInStep } from '../types';
+import { useLogin, useResendVerification } from '../api/use-mutations';
+import { apiErrorCode, formatApiError } from '@/lib/format-api-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,11 +24,15 @@ import { cn } from '@/lib/utils';
 interface LoginFormProps {
   /** Where to go after login — already validated by `safeRedirectPath()`. */
   redirectTo?: Route;
+  /** A second step is needed (2FA code or forced 2FA setup). */
+  onStep?: (status: Exclude<SignInStep['status'], 'authenticated'>) => void;
 }
 
-export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
+export function LoginForm({ redirectTo = '/dashboard', onStep }: LoginFormProps) {
   const router = useRouter();
   const loginMutation = useLogin();
+  const resendVerification = useResendVerification();
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
 
   const {
     register,
@@ -41,20 +47,34 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
   });
 
   const onSubmit = async (data: LoginDTO) => {
+    setUnverifiedEmail(null);
     try {
-      const result = await loginMutation.mutateAsync(data);
+      const step = await loginMutation.mutateAsync(data);
 
-      if (result.success) {
+      if (step.status === 'authenticated') {
         toast.success('Signed in successfully!');
         router.push(redirectTo);
         router.refresh();
       } else {
-        toast.error(result.error?.message ?? 'Invalid email or password');
+        onStep?.(step.status);
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Something went wrong. Please try again.';
-      toast.error(message);
+      if (apiErrorCode(err) === 'AUTH_EMAIL_NOT_VERIFIED') {
+        setUnverifiedEmail(data.email);
+        return;
+      }
+      // Invalid credentials, account locked (423), deactivated, ...
+      toast.error(formatApiError(err, 'Something went wrong. Please try again.'));
+    }
+  };
+
+  const resend = async () => {
+    if (!unverifiedEmail) return;
+    try {
+      await resendVerification.mutateAsync(unverifiedEmail);
+      toast.success('Verification email sent. Check your inbox.');
+    } catch (err) {
+      toast.error(formatApiError(err));
     }
   };
 
@@ -128,6 +148,22 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
           </p>
         )}
       </div>
+
+      {unverifiedEmail && (
+        <div role="alert" className="space-y-2 rounded-md border p-3 text-sm">
+          <p>Please verify your email address first — check your inbox for the link.</p>
+          <Button
+            id="login-resend-verification"
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={resend}
+            disabled={resendVerification.isPending}
+          >
+            Resend verification email
+          </Button>
+        </div>
+      )}
 
       {/* Submit */}
       <Button

@@ -1,14 +1,24 @@
 import { type NextRequest } from 'next/server';
 import { loginSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
-import { backendFetch, backendErrorFromResponse, backendErrorResponse } from '@/lib/backend-fetch';
-import { setAuthCookies } from '@/lib/auth-cookies';
+import { getTrustedDeviceToken } from '@/lib/auth-cookies';
+import {
+  backendFetch,
+  backendErrorFromResponse,
+  backendErrorResponse,
+  readBackendData,
+} from '@/lib/backend-fetch';
+import { completeSignIn } from '@/lib/complete-sign-in';
+import type { SignInResult } from '@/types/backend-api';
 
 /**
  * POST /api/auth/login
  *
  * BFF Proxy Route Handler — validates request, proxies to backend,
  * then sets httpOnly cookies. The client NEVER receives the tokens directly.
+ *
+ * Returns the sign-in step: `authenticated` (+ user), or `mfa_required` /
+ * `mfa_setup_required` — the pending 2FA token stays in an httpOnly cookie.
  */
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -26,24 +36,13 @@ export async function POST(request: NextRequest) {
   try {
     const res = await backendFetch('/auth/login', {
       method: 'POST',
-      json: parsed.data,
+      json: { ...parsed.data, trustedDeviceToken: await getTrustedDeviceToken() },
       token: null,
     });
-
-    if (res.status === 401) {
-      return apiError('Invalid credentials', 401, 401);
-    }
     if (!res.ok) return backendErrorFromResponse(res);
 
-    const data = await res.json();
-
-    // Tokens go into httpOnly cookies — NEVER returned to client JS
-    await setAuthCookies({
-      accessToken: data.accessToken,
-      refreshToken: data.refreshToken,
-    });
-
-    return apiSuccess({ user: data.user });
+    const { data } = await readBackendData<SignInResult>(res);
+    return apiSuccess(await completeSignIn(data));
   } catch (error) {
     return backendErrorResponse(error);
   }

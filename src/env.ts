@@ -14,6 +14,8 @@ export const env = createEnv({
     JWT_AUDIENCE: z.string().min(1).optional(),
     ACCESS_TOKEN_TTL: z.coerce.number().positive().default(900),
     REFRESH_TOKEN_TTL: z.coerce.number().positive().default(604800),
+    // "Remember this device" cookie (seconds) — keep in line with the backend's MFA_TRUSTED_DEVICE_DAYS
+    TRUSTED_DEVICE_TTL: z.coerce.number().positive().default(2592000),
     ALLOWED_ORIGINS: z.string().min(1),
     // Dev-only: skip auth and log in as a fake admin (ignored outside development)
     AUTH_BYPASS: z.stringbool().default(false),
@@ -40,6 +42,7 @@ export const env = createEnv({
     JWT_AUDIENCE: process.env.JWT_AUDIENCE,
     ACCESS_TOKEN_TTL: process.env.ACCESS_TOKEN_TTL,
     REFRESH_TOKEN_TTL: process.env.REFRESH_TOKEN_TTL,
+    TRUSTED_DEVICE_TTL: process.env.TRUSTED_DEVICE_TTL,
     ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,
     AUTH_BYPASS: process.env.AUTH_BYPASS,
     NODE_ENV: process.env.NODE_ENV,

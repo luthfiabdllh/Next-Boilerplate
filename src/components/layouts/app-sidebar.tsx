@@ -13,6 +13,7 @@ import {
   Plus,
   Search,
   HelpCircle,
+  ScrollText,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -111,6 +112,13 @@ export function AppSidebar({}: AppSidebarProps = {}) {
             { title: 'Shipping & delivery', path: '/settings' },
             { title: 'Payments', path: '/settings' },
           ],
+        },
+        {
+          title: 'Audit log',
+          path: '/audit-logs',
+          icon: <ScrollText className="size-4 shrink-0" />,
+          roles: ['admin'],
+          isActive: isRouteActive('audit-logs'),
         },
       ],
     },
