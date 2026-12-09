@@ -49,14 +49,8 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isLoading}>
-            {cancelLabel}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            variant={variant}
-            onClick={handleConfirm}
-            disabled={isLoading}
-          >
+          <AlertDialogCancel disabled={isLoading}>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogAction variant={variant} onClick={handleConfirm} disabled={isLoading}>
             {isLoading ? 'Processing...' : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -15,12 +15,10 @@ export default async function SettingsPage() {
   const canManageSettings = hasPermission(session?.role, 'settings:manage');
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Settings
-        </h1>
-        <p className="text-muted-foreground mt-1">
+        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <p className="mt-1 text-muted-foreground">
           Configure application preferences, theme appearance, and project defaults.
         </p>
       </div>
@@ -31,7 +29,8 @@ export default async function SettingsPage() {
           <CardHeader>
             <CardTitle>Appearance & Themes</CardTitle>
             <CardDescription>
-              Customize color palettes (TweakCN presets), theme mode, and border radius in real time.
+              Customize color palettes (TweakCN presets), theme mode, and border radius in real
+              time.
             </CardDescription>
           </CardHeader>
           <CardContent className="max-w-xl">
@@ -44,13 +43,13 @@ export default async function SettingsPage() {
           <Card className="md:col-span-2">
             <CardHeader>
               <CardTitle>Project Configuration Blueprint</CardTitle>
-              <CardDescription>
-                Custom settings and defaults for future projects.
-              </CardDescription>
+              <CardDescription>Custom settings and defaults for future projects.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-sm text-muted-foreground">
-                Use this section as a blueprint to add project-specific configurations (e.g. organization billing, webhook endpoints, API keys, email notification preferences, and team roles).
+                Use this section as a blueprint to add project-specific configurations (e.g.
+                organization billing, webhook endpoints, API keys, email notification preferences,
+                and team roles).
               </div>
             </CardContent>
           </Card>

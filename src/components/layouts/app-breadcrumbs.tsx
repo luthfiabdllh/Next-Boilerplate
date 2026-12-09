@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import type { ReactNode } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users, User, Settings, Sparkles } from "lucide-react";
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { LayoutDashboard, Users, User, Settings, Sparkles } from 'lucide-react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -11,7 +11,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from '@/components/ui/breadcrumb';
 
 export type AppBreadcrumbPage = {
   title: string;
@@ -43,35 +43,35 @@ export function AppBreadcrumbs({ page }: AppBreadcrumbsProps) {
   }
 
   // Derive breadcrumb from pathname segments: /[segment]/[subsegment]
-  const segments = pathname.split("/").filter(Boolean);
-  const section = segments[0] || "dashboard";
+  const segments = pathname.split('/').filter(Boolean);
+  const section = segments[0] || 'dashboard';
   const subSection = segments[1];
 
   const getSectionMeta = (sec: string) => {
     switch (sec) {
-      case "dashboard":
+      case 'dashboard':
         return {
-          title: "Dashboard",
+          title: 'Dashboard',
           icon: <LayoutDashboard className="size-3.5 text-muted-foreground" />,
-          href: "/dashboard",
+          href: '/dashboard',
         };
-      case "users":
+      case 'users':
         return {
-          title: "Users",
+          title: 'Users',
           icon: <Users className="size-3.5 text-muted-foreground" />,
-          href: "/users",
+          href: '/users',
         };
-      case "profile":
+      case 'profile':
         return {
-          title: "Profile",
+          title: 'Profile',
           icon: <User className="size-3.5 text-muted-foreground" />,
-          href: "/profile",
+          href: '/profile',
         };
-      case "settings":
+      case 'settings':
         return {
-          title: "Settings",
+          title: 'Settings',
           icon: <Settings className="size-3.5 text-muted-foreground" />,
-          href: "/settings",
+          href: '/settings',
         };
       default:
         return {
@@ -87,13 +87,13 @@ export function AppBreadcrumbs({ page }: AppBreadcrumbsProps) {
   return (
     <Breadcrumb>
       <BreadcrumbList>
-        {section !== "dashboard" ? (
+        {section !== 'dashboard' ? (
           <>
             <BreadcrumbItem>
               <BreadcrumbLink asChild>
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground text-xs"
+                  className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
                   <LayoutDashboard className="size-3.5" />
                   <span className="hidden sm:inline">Dashboard</span>
@@ -102,7 +102,7 @@ export function AppBreadcrumbs({ page }: AppBreadcrumbsProps) {
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage className="flex items-center gap-1.5 font-medium text-xs">
+              <BreadcrumbPage className="flex items-center gap-1.5 text-xs font-medium">
                 {currentMeta.icon}
                 <span>{currentMeta.title}</span>
               </BreadcrumbPage>
@@ -110,7 +110,7 @@ export function AppBreadcrumbs({ page }: AppBreadcrumbsProps) {
           </>
         ) : (
           <BreadcrumbItem>
-            <BreadcrumbPage className="flex items-center gap-1.5 font-medium text-xs">
+            <BreadcrumbPage className="flex items-center gap-1.5 text-xs font-medium">
               {currentMeta.icon}
               <span>{currentMeta.title}</span>
             </BreadcrumbPage>
@@ -121,8 +121,8 @@ export function AppBreadcrumbs({ page }: AppBreadcrumbsProps) {
           <>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbPage className="capitalize font-medium text-xs">
-                {subSection.replace(/-/g, " ")}
+              <BreadcrumbPage className="text-xs font-medium capitalize">
+                {subSection.replace(/-/g, ' ')}
               </BreadcrumbPage>
             </BreadcrumbItem>
           </>

@@ -40,7 +40,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
  */
 export function hasPermission(
   role: Role | string | undefined | null,
-  permission: Permission
+  permission: Permission,
 ): boolean {
   if (!role || !isValidRole(role)) return false;
   return ROLE_PERMISSIONS[role].includes(permission);
@@ -51,7 +51,7 @@ export function hasPermission(
  */
 export function hasAnyRole(
   userRole: Role | string | undefined | null,
-  allowedRoles: readonly Role[]
+  allowedRoles: readonly Role[],
 ): boolean {
   if (!userRole || !isValidRole(userRole)) return false;
   return allowedRoles.includes(userRole);

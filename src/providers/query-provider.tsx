@@ -19,8 +19,7 @@ export function QueryProvider({ children }: QueryProviderProps) {
   // NOTE: Do NOT use getQueryClient() here. That's for Server Components.
   // On the client, we need a stable instance via useState.
   const [queryClient] = useState(
-    () =>
-      getQueryClient() // Safe to call — returns a new instance on the client
+    () => getQueryClient(), // Safe to call — returns a new instance on the client
   );
 
   return (

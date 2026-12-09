@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import type { Role } from "@/lib/rbac";
+import type { ReactNode } from 'react';
+import type { Role } from '@/lib/rbac';
 
 export type SidebarNavItem = {
   title: string;

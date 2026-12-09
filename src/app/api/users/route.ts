@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
   if (filters.search) {
     const q = filters.search.toLowerCase();
     items = items.filter(
-      (u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+      (u) => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q),
     );
   }
 
@@ -113,10 +113,6 @@ export async function POST(request: NextRequest) {
 
     return apiSuccess(newUser, undefined, 201);
   } catch (error) {
-    return apiError(
-      error instanceof Error ? error.message : 'Internal Server Error',
-      500,
-      500
-    );
+    return apiError(error instanceof Error ? error.message : 'Internal Server Error', 500, 500);
   }
 }

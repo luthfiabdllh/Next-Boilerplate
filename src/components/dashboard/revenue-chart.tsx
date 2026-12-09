@@ -1,32 +1,26 @@
-"use client";
+'use client';
 
-import { useId, useMemo, useState } from "react";
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
-import { ArrowRight } from "lucide-react";
-import { formatChartAxisTick, formatChartTooltipDate } from "@/lib/formater";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { useId, useMemo, useState } from 'react';
+import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
+import { ArrowRight } from 'lucide-react';
+import { formatChartAxisTick, formatChartTooltipDate } from '@/lib/formater';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart";
+} from '@/components/ui/chart';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Delta, DeltaIcon, DeltaValue } from "@/components/shared/delta";
-import { revenueChartDemo } from "./revenue-chart-data";
+} from '@/components/ui/select';
+import { Delta, DeltaIcon, DeltaValue } from '@/components/shared/delta';
+import { revenueChartDemo } from './revenue-chart-data';
 
 type PeriodDays = 7 | 14 | 30 | 60 | 90;
 
@@ -45,20 +39,17 @@ type RevenueRow = {
 
 const chartConfig = {
   revenue: {
-    label: "Revenue",
-    color: "#f4f4f5",
+    label: 'Revenue',
+    color: '#f4f4f5',
   },
 } satisfies ChartConfig;
 
 export function RevenueChart() {
-  const chartUid = useId().replace(/:/g, "");
+  const chartUid = useId().replace(/:/g, '');
   const idAreaGradient = `revenue-area-grad-${chartUid}`;
   const [periodDays, setPeriodDays] = useState<PeriodDays>(60);
 
-  const chartRows = useMemo(
-    () => revenueChartDemo.slice(-periodDays),
-    [periodDays]
-  );
+  const chartRows = useMemo(() => revenueChartDemo.slice(-periodDays), [periodDays]);
 
   const growthPct = useMemo(() => {
     const first = chartRows[0]?.revenue ?? 0;
@@ -77,8 +68,8 @@ export function RevenueChart() {
   }
 
   return (
-    <Card className="md:col-span-2 lg:col-span-4 bg-card border-border/70 shadow-xs">
-      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-2">
+    <Card className="border-border/70 bg-card shadow-xs md:col-span-2 lg:col-span-4">
+      <CardHeader className="flex flex-col gap-3 pb-2 sm:flex-row sm:items-center sm:justify-between">
         <CardTitle className="text-base font-semibold">Revenue</CardTitle>
         <Select
           onValueChange={(v) => {
@@ -88,7 +79,7 @@ export function RevenueChart() {
         >
           <SelectTrigger
             aria-label="Revenue time range"
-            className="w-full min-w-36 sm:w-fit h-8 text-xs bg-transparent border-border/60"
+            className="h-8 w-full min-w-36 border-border/60 bg-transparent text-xs sm:w-fit"
           >
             <SelectValue placeholder="Range" />
           </SelectTrigger>
@@ -102,10 +93,7 @@ export function RevenueChart() {
         </Select>
       </CardHeader>
       <CardContent className="px-2 sm:px-6">
-        <ChartContainer
-          className="aspect-auto h-64 w-full p-0"
-          config={chartConfig}
-        >
+        <ChartContainer className="aspect-auto h-64 w-full p-0" config={chartConfig}>
           <AreaChart
             accessibilityLayer
             data={[...chartRows]}
@@ -113,16 +101,8 @@ export function RevenueChart() {
           >
             <defs>
               <linearGradient id={idAreaGradient} x1="0" x2="0" y1="0" y2="1">
-                <stop
-                  offset="0%"
-                  stopColor="#ffffff"
-                  stopOpacity={0.16}
-                />
-                <stop
-                  offset="100%"
-                  stopColor="#ffffff"
-                  stopOpacity={0.0}
-                />
+                <stop offset="0%" stopColor="#ffffff" stopOpacity={0.16} />
+                <stop offset="100%" stopColor="#ffffff" stopOpacity={0.0} />
               </linearGradient>
             </defs>
             <CartesianGrid horizontal={false} strokeDasharray="3 3" className="stroke-muted/20" />
@@ -131,9 +111,7 @@ export function RevenueChart() {
               dataKey="date"
               interval={xAxisIntervalByPeriod[periodDays]}
               minTickGap={xAxisMinTickGap}
-              tickFormatter={(value) =>
-                formatChartAxisTick(String(value), periodDays)
-              }
+              tickFormatter={(value) => formatChartAxisTick(String(value), periodDays)}
               tickLine={false}
               tickMargin={8}
             />
@@ -145,9 +123,9 @@ export function RevenueChart() {
                   labelFormatter={(_, payload) => {
                     const row = payload?.[0]?.payload as RevenueRow | undefined;
                     if (!row?.date) {
-                      return "";
+                      return '';
                     }
-                    return formatChartTooltipDate(row.date, "short");
+                    return formatChartTooltipDate(row.date, 'short');
                   }}
                 />
               }
@@ -164,18 +142,16 @@ export function RevenueChart() {
         </ChartContainer>
       </CardContent>
       <CardFooter className="flex items-center justify-between border-t border-border/40 pt-3">
-        <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Delta value={growthPct}>
             <DeltaIcon />
             <DeltaValue />
           </Delta>
-          <p className="inline-flex text-pretty">
-            vs first day in last {periodDays} days.
-          </p>
+          <p className="inline-flex text-pretty">vs first day in last {periodDays} days.</p>
         </div>
         <Button
           asChild
-          className="text-muted-foreground hover:text-foreground text-xs h-7"
+          className="h-7 text-xs text-muted-foreground hover:text-foreground"
           size="sm"
           variant="ghost"
         >

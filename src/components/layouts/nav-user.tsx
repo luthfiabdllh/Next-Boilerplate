@@ -1,13 +1,9 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { User as UserIcon, Settings, LogOut } from "lucide-react";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import Link from 'next/link';
+import { User as UserIcon, Settings, LogOut } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,9 +12,9 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { useCurrentUser } from "@/features/auth/api/use-queries";
-import { useLogout } from "@/features/auth/api/use-mutations";
+} from '@/components/ui/dropdown-menu';
+import { useCurrentUser } from '@/features/auth/api/use-queries';
+import { useLogout } from '@/features/auth/api/use-mutations';
 
 interface NavUserProps {
   userName?: string;
@@ -29,23 +25,23 @@ interface NavUserProps {
 }
 
 export function NavUser({
-  userName = "User",
+  userName = 'User',
   userEmail,
   userRole,
   userAvatar,
-  logoutLabel = "Sign out",
+  logoutLabel = 'Sign out',
 }: NavUserProps) {
   const { data: currentUser } = useCurrentUser();
   const logoutMutation = useLogout();
 
   const name = currentUser?.name || userName;
-  const email = currentUser?.email || userEmail || "user@example.com";
-  const role = currentUser?.role || userRole || "user";
+  const email = currentUser?.email || userEmail || 'user@example.com';
+  const role = currentUser?.role || userRole || 'user';
 
   const initials = name
-    .split(" ")
+    .split(' ')
     .map((n) => n[0])
-    .join("")
+    .join('')
     .toUpperCase()
     .slice(0, 2);
 
@@ -57,12 +53,12 @@ export function NavUser({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-full p-0.5 outline-none hover:ring-2 hover:ring-primary/20 focus-visible:ring-2 focus-visible:ring-ring transition-all"
+          className="flex items-center gap-2 rounded-full p-0.5 transition-all outline-none hover:ring-2 hover:ring-primary/20 focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`User menu for ${name}`}
         >
           <Avatar className="size-8 cursor-pointer border border-border">
             <AvatarImage src={avatarSrc} alt={name} />
-            <AvatarFallback className="bg-primary/10 text-primary text-xs font-semibold">
+            <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -73,22 +69,15 @@ export function NavUser({
           <div className="flex items-center gap-3">
             <Avatar className="size-10 border border-border">
               <AvatarImage src={avatarSrc} alt={name} />
-              <AvatarFallback className="bg-primary text-primary-foreground text-sm font-semibold">
+              <AvatarFallback className="bg-primary text-sm font-semibold text-primary-foreground">
                 {initials}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col space-y-0.5 overflow-hidden text-left">
-              <span className="font-semibold text-sm text-foreground truncate">
-                {name}
-              </span>
-              <span className="text-xs text-muted-foreground truncate">
-                {email}
-              </span>
+              <span className="truncate text-sm font-semibold text-foreground">{name}</span>
+              <span className="truncate text-xs text-muted-foreground">{email}</span>
               <div className="pt-0.5">
-                <Badge
-                  variant="outline"
-                  className="text-[10px] uppercase font-mono px-1.5 py-0"
-                >
+                <Badge variant="outline" className="px-1.5 py-0 font-mono text-[10px] uppercase">
                   {role}
                 </Badge>
               </div>
@@ -100,19 +89,13 @@ export function NavUser({
 
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
-            <Link
-              href="/profile"
-              className="flex items-center gap-2.5 cursor-pointer py-1.5"
-            >
+            <Link href="/profile" className="flex cursor-pointer items-center gap-2.5 py-1.5">
               <UserIcon className="size-4 text-muted-foreground" />
               <span>Profile</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
-            <Link
-              href="/settings"
-              className="flex items-center gap-2.5 cursor-pointer py-1.5"
-            >
+            <Link href="/settings" className="flex cursor-pointer items-center gap-2.5 py-1.5">
               <Settings className="size-4 text-muted-foreground" />
               <span>Settings</span>
             </Link>
@@ -125,11 +108,11 @@ export function NavUser({
           id="logout-button"
           onClick={() => logoutMutation.mutate()}
           disabled={logoutMutation.isPending}
-          className="text-destructive focus:text-destructive focus:bg-destructive/10 flex items-center gap-2.5 cursor-pointer py-1.5 font-medium"
+          className="flex cursor-pointer items-center gap-2.5 py-1.5 font-medium text-destructive focus:bg-destructive/10 focus:text-destructive"
           aria-label={logoutLabel}
         >
           <LogOut className="size-4" />
-          <span>{logoutMutation.isPending ? "Signing out..." : logoutLabel}</span>
+          <span>{logoutMutation.isPending ? 'Signing out...' : logoutLabel}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

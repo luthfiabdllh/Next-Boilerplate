@@ -1,20 +1,14 @@
-"use client";
+'use client';
 
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { SidebarTrigger } from "@/components/ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Kbd, KbdGroup } from '@/components/ui/kbd';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface CustomSidebarTriggerProps {
   label?: string;
 }
 
-export function CustomSidebarTrigger({
-  label = "Toggle Sidebar",
-}: CustomSidebarTriggerProps) {
+export function CustomSidebarTrigger({ label = 'Toggle Sidebar' }: CustomSidebarTriggerProps) {
   return (
     <Tooltip delayDuration={500}>
       <TooltipTrigger asChild>

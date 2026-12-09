@@ -35,7 +35,7 @@ export interface ApiResponse<T = unknown> {
 export function apiSuccess<T>(
   data: T,
   meta?: PaginationMeta,
-  status = 200
+  status = 200,
 ): NextResponse<ApiResponse<T>> {
   return NextResponse.json(
     {
@@ -43,7 +43,7 @@ export function apiSuccess<T>(
       data,
       ...(meta ? { meta } : {}),
     },
-    { status }
+    { status },
   );
 }
 
@@ -54,7 +54,7 @@ export function apiError(
   message: string,
   code: string | number = 400,
   status = 400,
-  details?: unknown
+  details?: unknown,
 ): NextResponse<ApiResponse<never>> {
   return NextResponse.json(
     {
@@ -65,6 +65,6 @@ export function apiError(
         ...(details ? { details } : {}),
       },
     },
-    { status }
+    { status },
   );
 }

@@ -11,6 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ---
 
 <!-- BEGIN:project-conventions -->
+
 # Project-Specific Conventions
 
 This is an enterprise Next.js 16 template. The following decisions are **final and must not be changed** without explicit user approval.
@@ -51,15 +52,15 @@ Everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`) is demo data to replace 
 
 The BFF expects the backend (`BACKEND_API_URL`) to provide:
 
-| Endpoint | Auth | Returns |
-|---|---|---|
-| `POST /auth/login` | none | `{ accessToken, refreshToken, user }` |
-| `POST /auth/refresh` | Bearer refresh token | `{ accessToken, refreshToken? }` (send a new refresh token to rotate) |
-| `POST /auth/logout` | Bearer access token | any 2xx — revoke this session's refresh tokens |
-| `POST /auth/register` | none | created user |
-| `POST /auth/forgot-password` | none | any 2xx |
-| `GET /auth/me` / `PATCH /auth/me` | Bearer access token | `User` |
-| `POST /auth/change-password` | Bearer access token | any 2xx |
+| Endpoint                          | Auth                 | Returns                                                               |
+| --------------------------------- | -------------------- | --------------------------------------------------------------------- |
+| `POST /auth/login`                | none                 | `{ accessToken, refreshToken, user }`                                 |
+| `POST /auth/refresh`              | Bearer refresh token | `{ accessToken, refreshToken? }` (send a new refresh token to rotate) |
+| `POST /auth/logout`               | Bearer access token  | any 2xx — revoke this session's refresh tokens                        |
+| `POST /auth/register`             | none                 | created user                                                          |
+| `POST /auth/forgot-password`      | none                 | any 2xx                                                               |
+| `GET /auth/me` / `PATCH /auth/me` | Bearer access token  | `User`                                                                |
+| `POST /auth/change-password`      | Bearer access token  | any 2xx                                                               |
 
 JWTs carry `userId`, `email`, `role`, optional `name`. Verification (`src/lib/verify-session.ts`) uses `JWT_JWKS_URL` (RS256/ES256/EdDSA, preferred) or `JWT_SECRET` (HS256), plus `JWT_ISSUER` / `JWT_AUDIENCE` when set.
 
@@ -163,8 +164,8 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 - Full regression, business flows, and cross-app scenarios live in a **separate Playwright repo** that runs against staging/preview deployments (nightly or post-deploy). Do not add regression-style tests here.
 - Selectors used by E2E (`id`, `aria-label`, accessible labels, `data-testid`) are a **contract** with the external repo. Do not rename or remove them without flagging it — the external suite breaks silently.
 - Never rely on `AUTH_BYPASS` in any E2E test; it is dev-only and tests must exercise the real auth layers.
-<!-- END:project-conventions -->
 
+<!-- END:project-conventions -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

@@ -62,11 +62,7 @@ export async function PATCH(request: NextRequest, { params }: RouteProps) {
 
     return apiSuccess(mockUsersDatabase[index]);
   } catch (error) {
-    return apiError(
-      error instanceof Error ? error.message : 'Internal Server Error',
-      500,
-      500
-    );
+    return apiError(error instanceof Error ? error.message : 'Internal Server Error', 500, 500);
   }
 }
 

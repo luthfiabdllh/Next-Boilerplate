@@ -1,11 +1,7 @@
 import { type NextRequest } from 'next/server';
 import { forgotPasswordSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
-import {
-  backendFetch,
-  backendErrorFromResponse,
-  backendErrorResponse,
-} from '@/lib/backend-fetch';
+import { backendFetch, backendErrorFromResponse, backendErrorResponse } from '@/lib/backend-fetch';
 
 /**
  * POST /api/auth/forgot-password

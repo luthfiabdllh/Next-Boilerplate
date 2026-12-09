@@ -141,7 +141,7 @@ export function UserTable() {
         <div className="flex flex-1 flex-wrap items-center gap-2">
           {/* Search bar */}
           <div className="relative min-w-48 sm:w-72">
-            <Search className="text-muted-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
+            <Search className="absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search users..."
               value={filters.search ?? ''}
@@ -152,10 +152,7 @@ export function UserTable() {
 
           {/* Role Filter */}
           <div className="w-36">
-            <Select
-              value={filters.role ?? 'all'}
-              onValueChange={handleRoleChange}
-            >
+            <Select value={filters.role ?? 'all'} onValueChange={handleRoleChange}>
               <SelectTrigger>
                 <SelectValue placeholder="Filter by role" />
               </SelectTrigger>
@@ -170,10 +167,7 @@ export function UserTable() {
 
           {/* Status Filter */}
           <div className="w-36">
-            <Select
-              value={filters.status ?? 'all'}
-              onValueChange={handleStatusChange}
-            >
+            <Select value={filters.status ?? 'all'} onValueChange={handleStatusChange}>
               <SelectTrigger>
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
@@ -188,7 +182,7 @@ export function UserTable() {
 
         {/* Action Button: Add User (RBAC Guarded) */}
         <Can permission="users:create">
-          <Button onClick={handleCreate} className="gap-1.5 shrink-0">
+          <Button onClick={handleCreate} className="shrink-0 gap-1.5">
             <Plus size={16} />
             <span>Add User</span>
           </Button>
@@ -196,7 +190,7 @@ export function UserTable() {
       </div>
 
       {/* Data Table */}
-      <div className="bg-card rounded-xl border shadow-xs">
+      <div className="rounded-xl border bg-card shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>
@@ -204,12 +198,8 @@ export function UserTable() {
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="hidden md:table-cell">
-                Created
-              </TableHead>
-              <TableHead className="w-16 text-right">
-                Actions
-              </TableHead>
+              <TableHead className="hidden md:table-cell">Created</TableHead>
+              <TableHead className="w-16 text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -218,22 +208,22 @@ export function UserTable() {
               Array.from({ length: filters.limit ?? 5 }).map((_, i) => (
                 <TableRow key={i} className="animate-pulse">
                   <TableCell>
-                    <div className="bg-muted h-4 w-32 rounded" />
+                    <div className="h-4 w-32 rounded bg-muted" />
                   </TableCell>
                   <TableCell>
-                    <div className="bg-muted h-4 w-40 rounded" />
+                    <div className="h-4 w-40 rounded bg-muted" />
                   </TableCell>
                   <TableCell>
-                    <div className="bg-muted h-5 w-16 rounded-full" />
+                    <div className="h-5 w-16 rounded-full bg-muted" />
                   </TableCell>
                   <TableCell>
-                    <div className="bg-muted h-5 w-16 rounded-full" />
+                    <div className="h-5 w-16 rounded-full bg-muted" />
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
-                    <div className="bg-muted h-4 w-24 rounded" />
+                    <div className="h-4 w-24 rounded bg-muted" />
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="bg-muted ml-auto h-6 w-6 rounded" />
+                    <div className="ml-auto h-6 w-6 rounded bg-muted" />
                   </TableCell>
                 </TableRow>
               ))
@@ -242,8 +232,8 @@ export function UserTable() {
               <TableRow>
                 <TableCell colSpan={6} className="h-48 text-center">
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <UsersIcon className="text-muted-foreground/50 h-8 w-8" />
-                    <p className="text-muted-foreground text-sm font-medium">
+                    <UsersIcon className="h-8 w-8 text-muted-foreground/50" />
+                    <p className="text-sm font-medium text-muted-foreground">
                       No users match your criteria.
                     </p>
                   </div>
@@ -265,9 +255,7 @@ export function UserTable() {
                       }
                       className="capitalize"
                     >
-                      {user.role === 'admin' && (
-                        <ShieldCheck className="mr-1 h-3 w-3" />
-                      )}
+                      {user.role === 'admin' && <ShieldCheck className="mr-1 h-3 w-3" />}
                       {formatRole(user.role)}
                     </Badge>
                   </TableCell>
@@ -283,17 +271,13 @@ export function UserTable() {
                       {formatStatus(user.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-muted-foreground hidden text-xs md:table-cell">
+                  <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
                     {new Date(user.createdAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label="Actions"
-                        >
+                        <Button variant="ghost" size="icon-sm" aria-label="Actions">
                           <MoreVertical size={16} />
                         </Button>
                       </DropdownMenuTrigger>
@@ -310,7 +294,7 @@ export function UserTable() {
                         <Can permission="users:delete">
                           <DropdownMenuItem
                             onClick={() => handleDeletePrompt(user)}
-                            className="text-destructive cursor-pointer"
+                            className="cursor-pointer text-destructive"
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             <span>Delete</span>
@@ -326,7 +310,7 @@ export function UserTable() {
         </Table>
 
         {/* Pagination Toolbar */}
-        <div className="flex flex-col gap-3 border-t p-3 sm:flex-row sm:items-center sm:justify-between text-xs text-muted-foreground">
+        <div className="flex flex-col gap-3 border-t p-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             <span>Showing</span>
             <span className="font-medium text-foreground">
@@ -341,10 +325,7 @@ export function UserTable() {
             <div className="flex items-center gap-1.5">
               <span>Per page:</span>
               <div className="w-16">
-                <Select
-                  value={String(filters.limit ?? 5)}
-                  onValueChange={handleLimitChange}
-                >
+                <Select value={String(filters.limit ?? 5)} onValueChange={handleLimitChange}>
                   <SelectTrigger className="h-7 text-xs">
                     <SelectValue />
                   </SelectTrigger>
@@ -396,11 +377,7 @@ export function UserTable() {
       </div>
 
       {/* Form Dialog for Create & Edit */}
-      <UserFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        user={selectedUser}
-      />
+      <UserFormDialog open={formOpen} onOpenChange={setFormOpen} user={selectedUser} />
 
       {/* Confirm Dialog for Deletion */}
       <ConfirmDialog

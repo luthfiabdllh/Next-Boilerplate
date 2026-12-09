@@ -16,12 +16,12 @@ export default async function UsersPage() {
 
   if (!isAuthorized) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center text-center p-6">
-        <div className="bg-destructive/10 text-destructive mb-4 flex h-14 w-14 items-center justify-center rounded-2xl">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center p-6 text-center">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
           <ShieldAlert size={28} />
         </div>
         <h2 className="text-2xl font-bold">Access Denied</h2>
-        <p className="text-muted-foreground mt-2 max-w-md text-sm">
+        <p className="mt-2 max-w-md text-sm text-muted-foreground">
           You do not have the required permissions to view this page.
         </p>
       </div>
@@ -32,7 +32,9 @@ export default async function UsersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Users</h1>
-        <p className="text-muted-foreground mt-1">Manage system users, access roles, and account statuses.</p>
+        <p className="mt-1 text-muted-foreground">
+          Manage system users, access roles, and account statuses.
+        </p>
       </div>
 
       <UserTable />

@@ -2,11 +2,7 @@ import { type NextRequest } from 'next/server';
 import { authorize } from '@/lib/authorize';
 import { changePasswordSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
-import {
-  backendFetch,
-  backendErrorFromResponse,
-  backendErrorResponse,
-} from '@/lib/backend-fetch';
+import { backendFetch, backendErrorFromResponse, backendErrorResponse } from '@/lib/backend-fetch';
 
 export async function POST(request: NextRequest) {
   const auth = await authorize();

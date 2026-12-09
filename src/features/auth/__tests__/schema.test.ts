@@ -86,9 +86,7 @@ describe('loginSchema (Zod v4)', () => {
         password: 'ValidPass1',
       });
       expect(result.success).toBe(false);
-      const emailIssue = result.error?.issues.find((i) =>
-        i.path.includes('email')
-      );
+      const emailIssue = result.error?.issues.find((i) => i.path.includes('email'));
       expect(emailIssue?.message).toBe('Please enter a valid email address.');
     });
 
@@ -98,9 +96,7 @@ describe('loginSchema (Zod v4)', () => {
         password: '123',
       });
       expect(result.success).toBe(false);
-      const passIssue = result.error?.issues.find((i) =>
-        i.path.includes('password')
-      );
+      const passIssue = result.error?.issues.find((i) => i.path.includes('password'));
       expect(passIssue?.message).toBe('Password must be at least 8 characters.');
     });
   });
@@ -143,8 +139,12 @@ describe('forgotPasswordSchema', () => {
 
 describe('profile & password schemas', () => {
   it('validates updateProfileSchema', () => {
-    expect(updateProfileSchema.safeParse({ name: 'Bob', email: 'bob@example.com' }).success).toBe(true);
-    expect(updateProfileSchema.safeParse({ name: '', email: 'bob@example.com' }).success).toBe(false);
+    expect(updateProfileSchema.safeParse({ name: 'Bob', email: 'bob@example.com' }).success).toBe(
+      true,
+    );
+    expect(updateProfileSchema.safeParse({ name: '', email: 'bob@example.com' }).success).toBe(
+      false,
+    );
   });
 
   it('validates changePasswordSchema', () => {
@@ -153,7 +153,7 @@ describe('profile & password schemas', () => {
         currentPassword: 'oldpass123',
         newPassword: 'newpass123',
         confirmPassword: 'newpass123',
-      }).success
+      }).success,
     ).toBe(true);
 
     expect(
@@ -161,7 +161,7 @@ describe('profile & password schemas', () => {
         currentPassword: 'oldpass123',
         newPassword: 'newpass123',
         confirmPassword: 'mismatchpass',
-      }).success
+      }).success,
     ).toBe(false);
   });
 });

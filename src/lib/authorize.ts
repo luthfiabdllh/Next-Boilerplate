@@ -5,8 +5,7 @@ import { hasPermission, type Permission } from '@/lib/rbac';
 import { apiError, type ApiResponse } from '@/lib/api-response';
 
 export type AuthorizeResult =
-  | { ok: true; session: SessionPayload }
-  | { ok: false; response: NextResponse<ApiResponse<never>> };
+  { ok: true; session: SessionPayload } | { ok: false; response: NextResponse<ApiResponse<never>> };
 
 /**
  * Authentication + authorization guard for Route Handlers.

@@ -1,9 +1,9 @@
-"use client";
+'use client';
 // ⚠️ MOCK — hard-coded demo data. Replace with a TanStack Query hook per project.
 
-import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
-import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CartesianGrid, Line, LineChart, XAxis } from 'recharts';
+import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -11,32 +11,32 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from '@/components/ui/card';
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
-} from "@/components/ui/chart";
-import { Delta, DeltaIcon, DeltaValue } from "@/components/shared/delta";
+} from '@/components/ui/chart';
+import { Delta, DeltaIcon, DeltaValue } from '@/components/shared/delta';
 
 /** Daily return rate (% of fulfilled orders returned), last 7 days (demo). */
 const returnDaily7 = [
-  { day: "Mon", returnRate: 2.2 },
-  { day: "Tue", returnRate: 1.5 },
-  { day: "Wed", returnRate: 3.1 },
-  { day: "Thu", returnRate: 4.8 },
-  { day: "Fri", returnRate: 2.4 },
-  { day: "Sat", returnRate: 3.2 },
-  { day: "Sun", returnRate: 3.9 },
+  { day: 'Mon', returnRate: 2.2 },
+  { day: 'Tue', returnRate: 1.5 },
+  { day: 'Wed', returnRate: 3.1 },
+  { day: 'Thu', returnRate: 4.8 },
+  { day: 'Fri', returnRate: 2.4 },
+  { day: 'Sat', returnRate: 3.2 },
+  { day: 'Sun', returnRate: 3.9 },
 ] as const;
 
 const REFUNDED_SHARE_OF_ORDERS_PCT = 2.6;
 
 const chartConfig = {
   returnRate: {
-    label: "Return %",
-    color: "#f4f4f5",
+    label: 'Return %',
+    color: '#f4f4f5',
   },
 } satisfies ChartConfig;
 
@@ -44,13 +44,11 @@ export function RefundReturnRateChart() {
   const first = returnDaily7[0];
   const lastW = returnDaily7.at(-1) ?? first;
   const returnTrendPct =
-    first.returnRate > 0
-      ? ((lastW.returnRate - first.returnRate) / first.returnRate) * 100
-      : 0;
+    first.returnRate > 0 ? ((lastW.returnRate - first.returnRate) / first.returnRate) * 100 : 0;
 
   return (
-    <Card className="md:col-span-2 bg-card border-border/70 shadow-xs flex flex-col justify-between">
-      <CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between pb-2">
+    <Card className="flex flex-col justify-between border-border/70 bg-card shadow-xs md:col-span-2">
+      <CardHeader className="flex flex-col pb-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-0.5">
           <CardTitle className="text-base font-semibold">Return rate</CardTitle>
           <CardDescription className="text-xs">Last 7 days</CardDescription>
@@ -63,10 +61,7 @@ export function RefundReturnRateChart() {
         </div>
       </CardHeader>
       <CardContent className="mt-auto px-2 sm:px-6">
-        <ChartContainer
-          className="aspect-auto h-52 w-full"
-          config={chartConfig}
-        >
+        <ChartContainer className="aspect-auto h-52 w-full" config={chartConfig}>
           <LineChart
             accessibilityLayer
             data={[...returnDaily7]}
@@ -93,18 +88,16 @@ export function RefundReturnRateChart() {
         </ChartContainer>
       </CardContent>
       <CardFooter className="flex items-center justify-between border-t border-border/40 pt-3">
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <Delta value={returnTrendPct}>
             <DeltaIcon />
             <DeltaValue />
           </Delta>
-          <span className="inline-flex min-w-0 text-pretty">
-            vs first day (last 7 days)
-          </span>
+          <span className="inline-flex min-w-0 text-pretty">vs first day (last 7 days)</span>
         </div>
         <Button
           asChild
-          className="text-muted-foreground hover:text-foreground text-xs h-7"
+          className="h-7 text-xs text-muted-foreground hover:text-foreground"
           size="sm"
           variant="ghost"
         >

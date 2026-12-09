@@ -3,15 +3,7 @@
 import * as React from 'react';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
-import {
-  Paintbrush,
-  Sun,
-  Moon,
-  Laptop,
-  Check,
-  Copy,
-  RotateCcw,
-} from 'lucide-react';
+import { Paintbrush, Sun, Moon, Laptop, Check, Copy, RotateCcw } from 'lucide-react';
 
 import {
   Sheet,
@@ -39,7 +31,7 @@ export function ThemeCustomizerContent() {
   const mounted = React.useSyncExternalStore(
     () => () => {},
     () => true,
-    () => false
+    () => false,
   );
 
   const handleCopyCss = async () => {
@@ -67,7 +59,7 @@ export function ThemeCustomizerContent() {
     <div className="space-y-6">
       {/* 1. Theme Mode (Light / Dark / System) */}
       <div className="space-y-2">
-        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <Label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
           Mode
         </Label>
         <div className="grid grid-cols-3 gap-2">
@@ -94,10 +86,10 @@ export function ThemeCustomizerContent() {
       {/* 2. Color Presets (TweakCN) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <Label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Color Palette
           </Label>
-          <span className="text-xs text-muted-foreground font-mono">
+          <span className="font-mono text-xs text-muted-foreground">
             {THEME_PRESETS[colorPreset]?.label}
           </span>
         </div>
@@ -115,8 +107,8 @@ export function ThemeCustomizerContent() {
                 className={cn(
                   'flex items-center gap-2.5 rounded-lg border p-2 text-left text-xs font-medium transition-all hover:bg-accent',
                   isSelected
-                    ? 'border-primary ring-2 ring-primary/20 bg-accent/50'
-                    : 'border-border'
+                    ? 'border-primary bg-accent/50 ring-2 ring-primary/20'
+                    : 'border-border',
                 )}
               >
                 <span
@@ -135,10 +127,10 @@ export function ThemeCustomizerContent() {
       {/* 3. Border Radius */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <Label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Radius
           </Label>
-          <span className="text-xs text-muted-foreground font-mono">{radius}rem</span>
+          <span className="font-mono text-xs text-muted-foreground">{radius}rem</span>
         </div>
         <div className="grid grid-cols-4 gap-2">
           {THEME_RADII.map((r) => (
@@ -156,9 +148,9 @@ export function ThemeCustomizerContent() {
       </div>
 
       {/* 4. CSS Snippet & Copy Action */}
-      <div className="space-y-2 pt-2 border-t">
+      <div className="space-y-2 border-t pt-2">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <Label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
             Export Theme CSS
           </Label>
           <Button
@@ -172,7 +164,7 @@ export function ThemeCustomizerContent() {
             <span>Copy CSS</span>
           </Button>
         </div>
-        <pre className="bg-muted text-muted-foreground p-3 rounded-lg text-[11px] font-mono overflow-x-auto max-h-36 leading-relaxed select-all">
+        <pre className="max-h-36 overflow-x-auto rounded-lg bg-muted p-3 font-mono text-[11px] leading-relaxed text-muted-foreground select-all">
           {generateThemeCss(colorPreset, radius)}
         </pre>
       </div>

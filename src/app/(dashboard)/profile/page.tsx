@@ -2,13 +2,7 @@ import type { Metadata } from 'next';
 import { verifySession } from '@/lib/verify-session';
 import { ProfileForm } from '@/features/auth/components/profile-form';
 import { ChangePasswordForm } from '@/features/auth/components/change-password-form';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { User } from '@/features/auth/types';
 
 export const metadata: Metadata = {
@@ -27,10 +21,10 @@ export default async function ProfilePage() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="max-w-4xl space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Profile</h1>
-        <p className="text-muted-foreground mt-1">
+        <p className="mt-1 text-muted-foreground">
           Manage your personal profile and security settings.
         </p>
       </div>
@@ -40,9 +34,7 @@ export default async function ProfilePage() {
         <Card>
           <CardHeader>
             <CardTitle>Personal Information</CardTitle>
-            <CardDescription>
-              Update your profile details and contact information.
-            </CardDescription>
+            <CardDescription>Update your profile details and contact information.</CardDescription>
           </CardHeader>
           <CardContent>
             <ProfileForm user={user} />

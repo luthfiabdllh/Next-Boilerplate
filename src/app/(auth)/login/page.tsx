@@ -2,13 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LoginForm } from '@/features/auth/components/login-form';
 import { safeRedirectPath } from '@/lib/safe-redirect';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BrandMark } from '@/components/shared/brand-mark';
 import { siteConfig } from '@/config/site';
 
@@ -30,21 +24,15 @@ export default async function LoginPage({
         {/* Logo / Brand */}
         <div className="text-center">
           <BrandMark className="mx-auto mb-4 size-12 rounded-xl" />
-          <h1 className="text-3xl font-bold tracking-tight">
-            Welcome back
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Sign in to {siteConfig.name}
-          </p>
+          <h1 className="text-3xl font-bold tracking-tight">Welcome back</h1>
+          <p className="mt-2 text-muted-foreground">Sign in to {siteConfig.name}</p>
         </div>
 
         {/* Login Card */}
         <Card>
           <CardHeader className="pb-4">
             <CardTitle className="sr-only">Login form</CardTitle>
-            <CardDescription className="sr-only">
-              Enter your credentials to sign in
-            </CardDescription>
+            <CardDescription className="sr-only">Enter your credentials to sign in</CardDescription>
           </CardHeader>
           <CardContent>
             <LoginForm redirectTo={redirectTo} />

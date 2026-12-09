@@ -71,7 +71,7 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
         <Label htmlFor="login-email">Email address</Label>
         <div className="relative">
           <Mail
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
             size={16}
             aria-hidden="true"
           />
@@ -89,11 +89,7 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
           />
         </div>
         {errors.email && (
-          <p
-            id="login-email-error"
-            role="alert"
-            className="text-sm text-destructive"
-          >
+          <p id="login-email-error" role="alert" className="text-sm text-destructive">
             {errors.email.message}
           </p>
         )}
@@ -103,16 +99,13 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <Label htmlFor="login-password">Password</Label>
-          <Link
-            href="/forgot-password"
-            className="text-xs text-primary hover:underline"
-          >
+          <Link href="/forgot-password" className="text-xs text-primary hover:underline">
             Forgot password?
           </Link>
         </div>
         <div className="relative">
           <Lock
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
             size={16}
             aria-hidden="true"
           />
@@ -123,19 +116,13 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
             autoComplete="current-password"
             aria-required="true"
             aria-invalid={!!errors.password}
-            aria-describedby={
-              errors.password ? 'login-password-error' : undefined
-            }
+            aria-describedby={errors.password ? 'login-password-error' : undefined}
             className={cn('pl-9', errors.password && 'border-destructive')}
             {...register('password')}
           />
         </div>
         {errors.password && (
-          <p
-            id="login-password-error"
-            role="alert"
-            className="text-sm text-destructive"
-          >
+          <p id="login-password-error" role="alert" className="text-sm text-destructive">
             {errors.password.message}
           </p>
         )}
@@ -149,9 +136,7 @@ export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
         disabled={isPending}
         aria-label={isPending ? 'Signing in...' : 'Sign in'}
       >
-        {isPending && (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-        )}
+        {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
         {isPending ? 'Signing in...' : 'Sign in'}
       </Button>
     </form>

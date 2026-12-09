@@ -69,12 +69,12 @@ export function RegisterForm() {
           />
           <User
             size={16}
-            className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
         </div>
         {errors.name && (
-          <p id="register-name-error" className="text-destructive text-xs" role="alert">
+          <p id="register-name-error" className="text-xs text-destructive" role="alert">
             {errors.name.message}
           </p>
         )}
@@ -97,12 +97,12 @@ export function RegisterForm() {
           />
           <Mail
             size={16}
-            className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
         </div>
         {errors.email && (
-          <p id="register-email-error" className="text-destructive text-xs" role="alert">
+          <p id="register-email-error" className="text-xs text-destructive" role="alert">
             {errors.email.message}
           </p>
         )}
@@ -125,12 +125,12 @@ export function RegisterForm() {
           />
           <Lock
             size={16}
-            className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
         </div>
         {errors.password && (
-          <p id="register-password-error" className="text-destructive text-xs" role="alert">
+          <p id="register-password-error" className="text-xs text-destructive" role="alert">
             {errors.password.message}
           </p>
         )}
@@ -147,18 +147,20 @@ export function RegisterForm() {
             autoComplete="new-password"
             disabled={isPending}
             aria-invalid={Boolean(errors.confirmPassword)}
-            aria-describedby={errors.confirmPassword ? 'register-confirm-password-error' : undefined}
+            aria-describedby={
+              errors.confirmPassword ? 'register-confirm-password-error' : undefined
+            }
             className="pl-9"
             {...register('confirmPassword')}
           />
           <Lock
             size={16}
-            className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
         </div>
         {errors.confirmPassword && (
-          <p id="register-confirm-password-error" className="text-destructive text-xs" role="alert">
+          <p id="register-confirm-password-error" className="text-xs text-destructive" role="alert">
             {errors.confirmPassword.message}
           </p>
         )}
@@ -185,10 +187,7 @@ export function RegisterForm() {
       {/* Login Link */}
       <div className="text-center text-sm">
         <span className="text-muted-foreground">Already have an account? </span>
-        <Link
-          href="/login"
-          className="text-primary hover:underline font-medium"
-        >
+        <Link href="/login" className="font-medium text-primary hover:underline">
           Sign in
         </Link>
       </div>

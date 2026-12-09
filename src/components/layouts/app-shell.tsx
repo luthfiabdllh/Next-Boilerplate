@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { AppHeader } from "@/components/layouts/app-header";
-import { AppSidebar } from "@/components/layouts/app-sidebar";
+import type { ReactNode } from 'react';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { AppHeader } from '@/components/layouts/app-header';
+import { AppSidebar } from '@/components/layouts/app-sidebar';
 
 interface AppShellProps {
   children: ReactNode;
@@ -10,24 +10,12 @@ interface AppShellProps {
   userRole?: string;
 }
 
-export function AppShell({
-  children,
-  userName = "User",
-  userEmail,
-  userRole,
-}: AppShellProps) {
+export function AppShell({ children, userName = 'User', userEmail, userRole }: AppShellProps) {
   return (
     <SidebarProvider defaultOpen={true}>
-      <AppSidebar
-        userName={userName}
-        userRole={userRole}
-      />
-      <SidebarInset className="min-h-screen p-4 md:p-6 flex flex-col bg-background">
-        <AppHeader
-          userName={userName}
-          userEmail={userEmail}
-          userRole={userRole}
-        />
+      <AppSidebar userName={userName} userRole={userRole} />
+      <SidebarInset className="flex min-h-screen flex-col bg-background p-4 md:p-6">
+        <AppHeader userName={userName} userEmail={userEmail} userRole={userRole} />
         <main
           id="main-content"
           className="flex flex-1 flex-col gap-4 overflow-y-auto"

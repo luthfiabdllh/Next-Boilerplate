@@ -11,12 +11,8 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('@/env', () => ({ env: { BACKEND_API_URL: 'https://backend.test' } }));
 
-const {
-  backendFetch,
-  backendErrorFromResponse,
-  backendErrorResponse,
-  BackendTimeoutError,
-} = await import('@/lib/backend-fetch');
+const { backendFetch, backendErrorFromResponse, backendErrorResponse, BackendTimeoutError } =
+  await import('@/lib/backend-fetch');
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -77,13 +73,13 @@ describe('backendFetch', () => {
       (_url, init) =>
         new Promise((_resolve, reject) => {
           init?.signal?.addEventListener('abort', () =>
-            reject(new DOMException('Aborted', 'AbortError'))
+            reject(new DOMException('Aborted', 'AbortError')),
           );
-        })
+        }),
     );
 
     await expect(backendFetch('/slow', { timeoutMs: 5 })).rejects.toBeInstanceOf(
-      BackendTimeoutError
+      BackendTimeoutError,
     );
   });
 
@@ -97,7 +93,7 @@ describe('backendFetch', () => {
 describe('backendErrorFromResponse', () => {
   it('keeps 4xx status and backend message', async () => {
     const res = await backendErrorFromResponse(
-      Response.json({ error: { message: 'Email already taken' } }, { status: 409 })
+      Response.json({ error: { message: 'Email already taken' } }, { status: 409 }),
     );
 
     expect(res.status).toBe(409);

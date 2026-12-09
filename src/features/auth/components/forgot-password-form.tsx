@@ -45,8 +45,9 @@ export function ForgotPasswordForm() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
           <CheckCircle size={24} />
         </div>
-        <p className="text-muted-foreground text-sm">
-          If an account exists with this email, you will receive password reset instructions shortly.
+        <p className="text-sm text-muted-foreground">
+          If an account exists with this email, you will receive password reset instructions
+          shortly.
         </p>
         <Button asChild variant="outline" className="w-full">
           <Link href="/login">
@@ -82,12 +83,12 @@ export function ForgotPasswordForm() {
           />
           <Mail
             size={16}
-            className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
         </div>
         {errors.email && (
-          <p id="forgot-email-error" className="text-destructive text-xs" role="alert">
+          <p id="forgot-email-error" className="text-xs text-destructive" role="alert">
             {errors.email.message}
           </p>
         )}
@@ -113,7 +114,7 @@ export function ForgotPasswordForm() {
       <div className="text-center text-sm">
         <Link
           href="/login"
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+          className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft size={14} />
           Back to sign in

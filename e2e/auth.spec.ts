@@ -36,9 +36,7 @@ test.describe('Authentication Flow', () => {
       await page.locator('#login-submit').click();
 
       await expect(page.locator('#login-email-error')).toBeVisible();
-      await expect(page.locator('#login-email-error')).toContainText(
-        'valid email'
-      );
+      await expect(page.locator('#login-email-error')).toContainText('valid email');
     });
 
     test('shows password validation error for short password', async ({ page }) => {
@@ -49,9 +47,7 @@ test.describe('Authentication Flow', () => {
       await page.locator('#login-submit').click();
 
       await expect(page.locator('#login-password-error')).toBeVisible();
-      await expect(page.locator('#login-password-error')).toContainText(
-        '8 characters'
-      );
+      await expect(page.locator('#login-password-error')).toContainText('8 characters');
     });
   });
 

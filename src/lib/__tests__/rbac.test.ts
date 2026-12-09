@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  hasPermission,
-  hasAnyRole,
-  isValidRole,
-  PERMISSIONS,
-} from '@/lib/rbac';
+import { hasPermission, hasAnyRole, isValidRole, PERMISSIONS } from '@/lib/rbac';
 
 describe('RBAC System', () => {
   describe('isValidRole', () => {

@@ -10,8 +10,7 @@ import type { User } from '@/features/auth/types';
  *
  * The flag is ignored in any other environment (build, test, production).
  */
-export const isAuthBypassEnabled =
-  env.AUTH_BYPASS && env.NODE_ENV === 'development';
+export const isAuthBypassEnabled = env.AUTH_BYPASS && env.NODE_ENV === 'development';
 
 export const DEV_USER: User = {
   id: 'dev-user',
@@ -22,6 +21,6 @@ export const DEV_USER: User = {
 
 if (isAuthBypassEnabled) {
   console.warn(
-    '⚠️  AUTH_BYPASS is enabled — all requests are authenticated as "Dev User" (admin).'
+    '⚠️  AUTH_BYPASS is enabled — all requests are authenticated as "Dev User" (admin).',
   );
 }

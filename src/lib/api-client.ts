@@ -29,9 +29,10 @@ async function refreshAccessToken(): Promise<void> {
  * - Base URL points to the Next.js BFF layer (/api/...), not the backend directly
  */
 export const apiClient = axios.create({
-  baseURL: typeof window !== 'undefined'
-    ? `${window.location.origin}/api`
-    : process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api',
+  baseURL:
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/api`
+      : (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api'),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -53,11 +54,7 @@ apiClient.interceptors.response.use(
 
     // Only attempt refresh once per request, and not for refresh requests themselves
     const isRefreshRequest = originalRequest?.headers?.['X-Refresh-Request'];
-    if (
-      error.response?.status === 401 &&
-      !originalRequest?._retry &&
-      !isRefreshRequest
-    ) {
+    if (error.response?.status === 401 && !originalRequest?._retry && !isRefreshRequest) {
       originalRequest._retry = true;
 
       // Share the refresh promise across concurrent 401 responses
@@ -80,5 +77,5 @@ apiClient.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );

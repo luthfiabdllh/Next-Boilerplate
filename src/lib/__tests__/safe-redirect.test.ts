@@ -23,7 +23,7 @@ describe('safeRedirectPath', () => {
     'avoids redirect loops to auth page %s',
     (value) => {
       expect(safeRedirectPath(value)).toBe(DEFAULT_REDIRECT);
-    }
+    },
   );
 
   it('does not treat lookalike paths as auth pages', () => {

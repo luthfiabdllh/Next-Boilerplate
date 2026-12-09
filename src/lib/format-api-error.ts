@@ -5,7 +5,7 @@ import axios from 'axios';
  */
 export function formatApiError(
   error: unknown,
-  fallbackMessage = 'An unexpected error occurred. Please try again.'
+  fallbackMessage = 'An unexpected error occurred. Please try again.',
 ): string {
   if (axios.isAxiosError(error)) {
     const apiMessage = error.response?.data?.error?.message;

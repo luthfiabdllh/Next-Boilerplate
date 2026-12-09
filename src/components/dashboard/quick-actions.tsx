@@ -1,19 +1,7 @@
 // ⚠️ MOCK — demo shortcuts. Replace with project-specific actions.
-import Link from "next/link";
-import {
-  PackagePlus,
-  Package,
-  Settings,
-  Download,
-  ChevronRight,
-} from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import Link from 'next/link';
+import { PackagePlus, Package, Settings, Download, ChevronRight } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Item,
   ItemActions,
@@ -22,43 +10,41 @@ import {
   ItemGroup,
   ItemMedia,
   ItemTitle,
-} from "@/components/ui/item";
+} from '@/components/ui/item';
 
 const actions = [
   {
-    title: "Add product",
-    description: "Create a new SKU.",
-    href: "#",
+    title: 'Add product',
+    description: 'Create a new SKU.',
+    href: '#',
     icon: <PackagePlus className="size-4 text-foreground" />,
   },
   {
-    title: "Review unfulfilled",
-    description: "Orders waiting to ship.",
-    href: "#",
+    title: 'Review unfulfilled',
+    description: 'Orders waiting to ship.',
+    href: '#',
     icon: <Package className="size-4 text-foreground" />,
   },
   {
-    title: "Store settings",
-    description: "Payments, checkouts...",
-    href: "#",
+    title: 'Store settings',
+    description: 'Payments, checkouts...',
+    href: '#',
     icon: <Settings className="size-4 text-foreground" />,
   },
   {
-    title: "Export sales",
-    description: "CSV for accountings.",
-    href: "#",
+    title: 'Export sales',
+    description: 'CSV for accountings.',
+    href: '#',
     icon: <Download className="size-4 text-foreground" />,
   },
 ];
 
 export function QuickActions() {
   return (
-    <Card className="bg-card border-border/70 shadow-xs flex flex-col justify-between">
+    <Card className="flex flex-col justify-between border-border/70 bg-card shadow-xs">
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-semibold">Quick actions</CardTitle>
-        <CardDescription className="text-xs">
-          Shortcuts to same destinations.
-        </CardDescription>
+        <CardDescription className="text-xs">Shortcuts to same destinations.</CardDescription>
       </CardHeader>
       <CardContent className="pt-1">
         <ItemGroup className="gap-1">
@@ -67,17 +53,17 @@ export function QuickActions() {
               asChild
               key={a.title}
               size="sm"
-              className="hover:bg-muted/40 rounded-lg transition-colors p-2.5"
+              className="rounded-lg p-2.5 transition-colors hover:bg-muted/40"
             >
-              <Link href={a.href} className="flex items-center w-full">
-                <ItemMedia variant="icon" className="bg-transparent border-0 size-6 shrink-0">
+              <Link href={a.href} className="flex w-full items-center">
+                <ItemMedia variant="icon" className="size-6 shrink-0 border-0 bg-transparent">
                   {a.icon}
                 </ItemMedia>
                 <ItemContent className="ml-2 min-w-0">
-                  <ItemTitle className="text-xs font-semibold text-foreground truncate">
+                  <ItemTitle className="truncate text-xs font-semibold text-foreground">
                     {a.title}
                   </ItemTitle>
-                  <ItemDescription className="text-[11px] text-muted-foreground truncate">
+                  <ItemDescription className="truncate text-[11px] text-muted-foreground">
                     {a.description}
                   </ItemDescription>
                 </ItemContent>

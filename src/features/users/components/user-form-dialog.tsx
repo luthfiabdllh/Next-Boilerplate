@@ -33,11 +33,7 @@ interface UserFormDialogProps {
   user?: UserEntity | null;
 }
 
-export function UserFormDialog({
-  open,
-  onOpenChange,
-  user,
-}: UserFormDialogProps) {
+export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps) {
   const isEditing = Boolean(user);
   const createUserMutation = useCreateUser();
   const updateUserMutation = useUpdateUser();
@@ -99,9 +95,7 @@ export function UserFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            {isEditing ? 'Edit User' : 'Create User'}
-          </DialogTitle>
+          <DialogTitle>{isEditing ? 'Edit User' : 'Create User'}</DialogTitle>
           <DialogDescription>
             {isEditing
               ? 'Update user account information and roles.'
@@ -122,7 +116,7 @@ export function UserFormDialog({
               {...register('name')}
             />
             {errors.name && (
-              <p id="user-name-error" className="text-destructive text-xs" role="alert">
+              <p id="user-name-error" className="text-xs text-destructive" role="alert">
                 {errors.name.message}
               </p>
             )}
@@ -141,7 +135,7 @@ export function UserFormDialog({
               {...register('email')}
             />
             {errors.email && (
-              <p id="user-email-error" className="text-destructive text-xs" role="alert">
+              <p id="user-email-error" className="text-xs text-destructive" role="alert">
                 {errors.email.message}
               </p>
             )}
@@ -154,11 +148,7 @@ export function UserFormDialog({
               control={control}
               name="role"
               render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={isPending}
-                >
+                <Select value={field.value} onValueChange={field.onChange} disabled={isPending}>
                   <SelectTrigger id="user-role">
                     <SelectValue placeholder="Select role" />
                   </SelectTrigger>
@@ -179,11 +169,7 @@ export function UserFormDialog({
               control={control}
               name="status"
               render={({ field }) => (
-                <Select
-                  value={field.value}
-                  onValueChange={field.onChange}
-                  disabled={isPending}
-                >
+                <Select value={field.value} onValueChange={field.onChange} disabled={isPending}>
                   <SelectTrigger id="user-status">
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>

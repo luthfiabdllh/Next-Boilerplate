@@ -24,30 +24,24 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
       role="alert"
       className="flex min-h-screen flex-col items-center justify-center gap-4 p-8 text-center"
     >
-      <div className="bg-destructive/10 text-destructive flex h-14 w-14 items-center justify-center rounded-2xl">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
         <AlertTriangle size={28} />
       </div>
 
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">
-          Something went wrong
-        </h1>
-        <p className="text-muted-foreground max-w-md text-sm">
+        <h1 className="text-2xl font-bold tracking-tight">Something went wrong</h1>
+        <p className="max-w-md text-sm text-muted-foreground">
           An unexpected error occurred. You can retry the operation or return to safety.
         </p>
         {process.env.NODE_ENV === 'development' && (
-          <div className="bg-muted text-destructive mt-3 max-w-lg rounded-lg border p-3 text-left font-mono text-xs overflow-x-auto">
+          <div className="mt-3 max-w-lg overflow-x-auto rounded-lg border bg-muted p-3 text-left font-mono text-xs text-destructive">
             {error.message}
           </div>
         )}
       </div>
 
-      <div className="flex items-center gap-3 mt-2">
-        <Button
-          onClick={reset}
-          className="gap-2"
-          aria-label="Try to recover from error"
-        >
+      <div className="mt-2 flex items-center gap-3">
+        <Button onClick={reset} className="gap-2" aria-label="Try to recover from error">
           <RefreshCw size={14} />
           <span>Try again</span>
         </Button>

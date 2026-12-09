@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
 import { RegisterForm } from '@/features/auth/components/register-form';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BrandMark } from '@/components/shared/brand-mark';
 
 export const metadata: Metadata = {
@@ -21,12 +15,8 @@ export default function RegisterPage() {
         {/* Brand */}
         <div className="text-center">
           <BrandMark className="mx-auto mb-4 size-12 rounded-xl" />
-          <h1 className="text-3xl font-bold tracking-tight">
-            Create an account
-          </h1>
-          <p className="mt-2 text-muted-foreground">
-            Get started with your account today
-          </p>
+          <h1 className="text-3xl font-bold tracking-tight">Create an account</h1>
+          <p className="mt-2 text-muted-foreground">Get started with your account today</p>
         </div>
 
         {/* Register Card */}

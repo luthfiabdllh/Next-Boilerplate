@@ -24,23 +24,23 @@ A production-ready, enterprise-grade Next.js 16 starter template with a complete
 
 ## Tech Stack
 
-| Category | Technology |
-|---|---|
-| **Framework** | Next.js 16 (App Router, Turbopack) |
-| **Language** | TypeScript 5 (strict mode) |
-| **Styling** | Tailwind CSS v4 (CSS-first) + shadcn/ui (Nova preset) |
-| **Theming** | `next-themes` (Light, Dark, System) + TweakCN Presets + Live Customizer |
-| **UI Components** | shadcn/ui + Radix UI + Lucide Icons |
-| **Server State** | TanStack Query v5 (+ RSC prefetching) |
-| **UI State** | Zustand v5 |
-| **Forms** | React Hook Form + Zod v4 |
-| **HTTP Client** | Axios (with refresh token interceptor) |
-| **Auth** | httpOnly cookies + `jose` (JWT verification) |
-| **Env Validation** | T3 Env (`@t3-oss/env-nextjs`) |
-| **Unit Tests** | Vitest + Testing Library |
-| **E2E Tests** | Playwright (Chromium, Firefox, Mobile) |
-| **Git Hooks** | Husky + lint-staged |
-| **CI/CD** | GitHub Actions (5-step pipeline) |
+| Category           | Technology                                                              |
+| ------------------ | ----------------------------------------------------------------------- |
+| **Framework**      | Next.js 16 (App Router, Turbopack)                                      |
+| **Language**       | TypeScript 5 (strict mode)                                              |
+| **Styling**        | Tailwind CSS v4 (CSS-first) + shadcn/ui (Nova preset)                   |
+| **Theming**        | `next-themes` (Light, Dark, System) + TweakCN Presets + Live Customizer |
+| **UI Components**  | shadcn/ui + Radix UI + Lucide Icons                                     |
+| **Server State**   | TanStack Query v5 (+ RSC prefetching)                                   |
+| **UI State**       | Zustand v5                                                              |
+| **Forms**          | React Hook Form + Zod v4                                                |
+| **HTTP Client**    | Axios (with refresh token interceptor)                                  |
+| **Auth**           | httpOnly cookies + `jose` (JWT verification)                            |
+| **Env Validation** | T3 Env (`@t3-oss/env-nextjs`)                                           |
+| **Unit Tests**     | Vitest + Testing Library                                                |
+| **E2E Tests**      | Playwright (Chromium, Firefox, Mobile)                                  |
+| **Git Hooks**      | Husky + lint-staged                                                     |
+| **CI/CD**          | GitHub Actions (5-step pipeline)                                        |
 
 ---
 
@@ -209,18 +209,18 @@ After cloning the template:
 
 ## Environment Variables
 
-| Variable | Side | Description |
-|---|---|---|
-| `BACKEND_API_URL` | Server | Your backend base URL (e.g. `https://api.example.com`) |
-| `JWT_SECRET` | Server | HS256 secret to verify JWT signatures (min 32 chars). Required unless `JWT_JWKS_URL` is set |
-| `JWT_JWKS_URL` | Server | JWKS endpoint for RS256/ES256/EdDSA tokens (preferred; takes precedence over `JWT_SECRET`) |
-| `JWT_ISSUER` / `JWT_AUDIENCE` | Server | Optional — reject tokens with a different `iss` / `aud` |
-| `ACCESS_TOKEN_TTL` | Server | Access token lifetime in seconds (default: `900`) |
-| `REFRESH_TOKEN_TTL` | Server | Refresh token lifetime in seconds (default: `604800`) |
-| `ALLOWED_ORIGINS` | Server | Comma-separated list of allowed CORS origins |
-| `AUTH_BYPASS` | Server | Dev only: `true` skips login and acts as a fake admin. Ignored unless `NODE_ENV=development` |
-| `NEXT_PUBLIC_APP_URL` | Client | Public-facing app URL |
-| `NEXT_PUBLIC_API_URL` | Client | Public-facing BFF API URL (usually `<APP_URL>/api`) |
+| Variable                      | Side   | Description                                                                                  |
+| ----------------------------- | ------ | -------------------------------------------------------------------------------------------- |
+| `BACKEND_API_URL`             | Server | Your backend base URL (e.g. `https://api.example.com`)                                       |
+| `JWT_SECRET`                  | Server | HS256 secret to verify JWT signatures (min 32 chars). Required unless `JWT_JWKS_URL` is set  |
+| `JWT_JWKS_URL`                | Server | JWKS endpoint for RS256/ES256/EdDSA tokens (preferred; takes precedence over `JWT_SECRET`)   |
+| `JWT_ISSUER` / `JWT_AUDIENCE` | Server | Optional — reject tokens with a different `iss` / `aud`                                      |
+| `ACCESS_TOKEN_TTL`            | Server | Access token lifetime in seconds (default: `900`)                                            |
+| `REFRESH_TOKEN_TTL`           | Server | Refresh token lifetime in seconds (default: `604800`)                                        |
+| `ALLOWED_ORIGINS`             | Server | Comma-separated list of allowed CORS origins                                                 |
+| `AUTH_BYPASS`                 | Server | Dev only: `true` skips login and acts as a fake admin. Ignored unless `NODE_ENV=development` |
+| `NEXT_PUBLIC_APP_URL`         | Client | Public-facing app URL                                                                        |
+| `NEXT_PUBLIC_API_URL`         | Client | Public-facing BFF API URL (usually `<APP_URL>/api`)                                          |
 
 All variables are validated at startup via **T3 Env** (`src/env.ts`). The app will throw a descriptive error at boot if any are missing or malformed.
 
@@ -237,12 +237,14 @@ Request → [Layer 1: proxy.ts] → [Layer 2: dashboard layout]
 ```
 
 **Layer 1 — `src/proxy.ts` (Thin Check)**
-- Checks cookie *existence* only (is `access_token` cookie set?)
+
+- Checks cookie _existence_ only (is `access_token` cookie set?)
 - Performs CSRF origin validation on mutating requests
 - Does **NOT** verify JWT signatures (prevents logout loops)
 - Redirects to `/login` if cookie is missing
 
 **Layer 2 — `src/app/(dashboard)/layout.tsx` (Authoritative Check)**
+
 - Calls `verifySession()` which uses `jose` to verify: signature + algorithm + expiry
 - Even if Layer 1 is bypassed, this layer catches invalid tokens
 - Redirects to `/login` if token is invalid or expired
@@ -255,7 +257,7 @@ Route Handlers under `src/app/api/` act as a **Backend For Frontend (BFF)** prox
 
 ```ts
 export async function POST(request: NextRequest) {
-  const auth = await authorize('products:create');      // 401 / 403
+  const auth = await authorize('products:create'); // 401 / 403
   if (!auth.ok) return auth.response;
 
   const result = createProductSchema.safeParse(await request.json().catch(() => null));
@@ -263,10 +265,10 @@ export async function POST(request: NextRequest) {
 
   try {
     const res = await backendFetch('/products', { method: 'POST', json: result.data });
-    if (!res.ok) return backendErrorFromResponse(res);  // 4xx pass-through, 5xx → 502
+    if (!res.ok) return backendErrorFromResponse(res); // 4xx pass-through, 5xx → 502
     return apiSuccess(await res.json(), undefined, 201);
   } catch (error) {
-    return backendErrorResponse(error);                 // timeout → 504
+    return backendErrorResponse(error); // timeout → 504
   }
 }
 ```
@@ -282,11 +284,11 @@ The refresh token cookie is path-restricted to `/api/auth/refresh` only, so it c
 
 ### Server State vs. UI State
 
-| Concern | Where it lives |
-|---|---|
-| User profile, API data | TanStack Query (`useCurrentUser`, etc.) |
-| Sidebar open/collapsed | shadcn `SidebarProvider` (`useSidebar()`) |
-| Light / dark / system mode | `next-themes` (`useTheme()`) |
+| Concern                      | Where it lives                                   |
+| ---------------------------- | ------------------------------------------------ |
+| User profile, API data       | TanStack Query (`useCurrentUser`, etc.)          |
+| Sidebar open/collapsed       | shadcn `SidebarProvider` (`useSidebar()`)        |
+| Light / dark / system mode   | `next-themes` (`useTheme()`)                     |
 | TweakCN color preset, radius | Zustand `useUIStore` (persisted to localStorage) |
 
 > **Rule:** Never put API responses or auth state in Zustand. Use TanStack Query for all server/remote state.
@@ -330,6 +332,7 @@ src/features/products/
 ```
 
 **Checklist:**
+
 - [ ] Define Zod schemas in `types/index.ts`
 - [ ] Create query key factory in `api/query-keys.ts`
 - [ ] BFF Route Handler in `src/app/api/products/route.ts`: `authorize()` → Zod → `backendFetch()`
@@ -358,6 +361,7 @@ npm run test:unit:watch
 Tests are in `src/**/__tests__/` directories. Coverage report is generated in `coverage/`.
 
 **Coverage scope** (files measured, 80% threshold):
+
 - `src/features/**/types/`
 - `src/features/**/api/query-keys.ts`
 - `src/lib/*` helpers (utils, rbac, theme, api-response, format-api-error, formater, authorize, backend-fetch, ...)
@@ -378,6 +382,7 @@ npm run test:e2e:ui
 ```
 
 E2E tests cover:
+
 - Login form validation
 - Protected route redirects
 - Root route navigation
@@ -387,14 +392,15 @@ E2E tests cover:
 
 E2E testing is split between this repo and a separate Playwright repo:
 
-| | This repo (`e2e/`) | Separate Playwright repo |
-|---|---|---|
-| **Scope** | Smoke: auth, proxy/session redirects, 1–2 critical paths | Full regression, business flows, cross-app |
-| **Target** | Local build in CI | Staging / preview deployment URL |
-| **When** | Every PR (merge gate) | Nightly / post-deploy |
-| **Size** | ~10–20 tests, < 1 min | Unlimited |
+|            | This repo (`e2e/`)                                       | Separate Playwright repo                   |
+| ---------- | -------------------------------------------------------- | ------------------------------------------ |
+| **Scope**  | Smoke: auth, proxy/session redirects, 1–2 critical paths | Full regression, business flows, cross-app |
+| **Target** | Local build in CI                                        | Staging / preview deployment URL           |
+| **When**   | Every PR (merge gate)                                    | Nightly / post-deploy                      |
+| **Size**   | ~10–20 tests, < 1 min                                    | Unlimited                                  |
 
 Rules:
+
 - Keep `e2e/` small — it guards the security layers (`proxy.ts`, `verifySession()`, Route Handlers) that are excluded from Vitest coverage.
 - Treat selectors (`id`, `aria-label`, labels, `data-testid`) as a contract with the external repo; coordinate before renaming them.
 - The external suite uses real test accounts on staging — never `AUTH_BYPASS`.
@@ -405,7 +411,7 @@ To trigger the external suite after a deploy, add a step like this to your deplo
 - name: Trigger regression suite
   uses: peter-evans/repository-dispatch@v3
   with:
-    token: ${{ secrets.E2E_REPO_TOKEN }}       # PAT with access to the E2E repo
+    token: ${{ secrets.E2E_REPO_TOKEN }} # PAT with access to the E2E repo
     repository: your-org/your-app-e2e
     event-type: app-deployed
     client-payload: '{"sha": "${{ github.sha }}", "base_url": "${{ steps.deploy.outputs.url }}"}'
@@ -433,17 +439,17 @@ Each step requires the previous to succeed. Build artifacts are passed from the 
 
 ## Available Scripts
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start development server (Turbopack) |
-| `npm run build` | Build for production |
-| `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run TypeScript compiler check |
-| `npm run test:unit` | Run Vitest with coverage |
-| `npm run test:unit:watch` | Run Vitest in watch mode |
-| `npm run test:e2e` | Run Playwright E2E tests |
-| `npm run test:e2e:ui` | Open Playwright UI mode |
+| Command                   | Description                          |
+| ------------------------- | ------------------------------------ |
+| `npm run dev`             | Start development server (Turbopack) |
+| `npm run build`           | Build for production                 |
+| `npm run start`           | Start production server              |
+| `npm run lint`            | Run ESLint                           |
+| `npm run typecheck`       | Run TypeScript compiler check        |
+| `npm run test:unit`       | Run Vitest with coverage             |
+| `npm run test:unit:watch` | Run Vitest in watch mode             |
+| `npm run test:e2e`        | Run Playwright E2E tests             |
+| `npm run test:e2e:ui`     | Open Playwright UI mode              |
 
 ---
 

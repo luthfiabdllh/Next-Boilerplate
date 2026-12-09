@@ -124,10 +124,7 @@ export type ThemeRadius = (typeof THEME_RADII)[number];
 /**
  * Generate CSS variable block for exporting/copying into globals.css.
  */
-export function generateThemeCss(
-  presetKey: ThemePresetKey,
-  radius: number = 0.5
-): string {
+export function generateThemeCss(presetKey: ThemePresetKey, radius: number = 0.5): string {
   const preset = THEME_PRESETS[presetKey];
   return `/* TweakCN Theme: ${preset.label} */
 :root {

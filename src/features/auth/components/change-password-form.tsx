@@ -55,7 +55,7 @@ export function ChangePasswordForm() {
           {...register('currentPassword')}
         />
         {errors.currentPassword && (
-          <p id="curr-pwd-error" className="text-destructive text-xs" role="alert">
+          <p id="curr-pwd-error" className="text-xs text-destructive" role="alert">
             {errors.currentPassword.message}
           </p>
         )}
@@ -74,7 +74,7 @@ export function ChangePasswordForm() {
           {...register('newPassword')}
         />
         {errors.newPassword && (
-          <p id="new-pwd-error" className="text-destructive text-xs" role="alert">
+          <p id="new-pwd-error" className="text-xs text-destructive" role="alert">
             {errors.newPassword.message}
           </p>
         )}
@@ -93,7 +93,7 @@ export function ChangePasswordForm() {
           {...register('confirmPassword')}
         />
         {errors.confirmPassword && (
-          <p id="confirm-new-pwd-error" className="text-destructive text-xs" role="alert">
+          <p id="confirm-new-pwd-error" className="text-xs text-destructive" role="alert">
             {errors.confirmPassword.message}
           </p>
         )}

@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  THEME_PRESETS,
-  THEME_PRESET_KEYS,
-  THEME_RADII,
-  generateThemeCss,
-} from '@/lib/theme';
+import { THEME_PRESETS, THEME_PRESET_KEYS, THEME_RADII, generateThemeCss } from '@/lib/theme';
 
 describe('Theme Presets & CSS Generator', () => {
   it('defines all required TweakCN presets', () => {

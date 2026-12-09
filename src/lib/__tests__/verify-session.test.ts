@@ -67,7 +67,7 @@ describe('verifySession (HS256 secret)', () => {
 
   it('rejects a token signed with another secret', async () => {
     cookieValue.mockReturnValue(
-      await signHs256({ secret: 'another-secret-key-that-is-32-chars-long' })
+      await signHs256({ secret: 'another-secret-key-that-is-32-chars-long' }),
     );
     const verifySession = await loadVerifySession({ JWT_SECRET: SECRET });
 
@@ -100,7 +100,7 @@ describe('verifySession (JWKS)', () => {
         .setProtectedHeader({ alg: 'RS256', kid: 'k1' })
         .setAudience('my-app')
         .setExpirationTime('5m')
-        .sign(privateKey)
+        .sign(privateKey),
     );
 
     const verifySession = await loadVerifySession({

@@ -1,11 +1,7 @@
 import { type NextRequest } from 'next/server';
 import { loginSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
-import {
-  backendFetch,
-  backendErrorFromResponse,
-  backendErrorResponse,
-} from '@/lib/backend-fetch';
+import { backendFetch, backendErrorFromResponse, backendErrorResponse } from '@/lib/backend-fetch';
 import { setAuthCookies } from '@/lib/auth-cookies';
 
 /**

@@ -19,9 +19,7 @@ interface DashboardLayoutProps {
  *
  * Also prefetches currentUser so that sidebar, header, and child pages have hydrated user and role.
  */
-export default async function DashboardLayout({
-  children,
-}: DashboardLayoutProps) {
+export default async function DashboardLayout({ children }: DashboardLayoutProps) {
   const [session, queryClient] = await Promise.all([
     verifySession(),
     Promise.resolve(getQueryClient()),
@@ -43,11 +41,7 @@ export default async function DashboardLayout({
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <AppShell
-        userName={userName}
-        userEmail={userEmail}
-        userRole={userRole}
-      >
+      <AppShell userName={userName} userEmail={userEmail} userRole={userRole}>
         {children}
       </AppShell>
     </HydrationBoundary>

@@ -66,7 +66,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
           {...register('name')}
         />
         {errors.name && (
-          <p id="profile-name-error" className="text-destructive text-xs" role="alert">
+          <p id="profile-name-error" className="text-xs text-destructive" role="alert">
             {errors.name.message}
           </p>
         )}
@@ -84,17 +84,13 @@ export function ProfileForm({ user }: ProfileFormProps) {
           {...register('email')}
         />
         {errors.email && (
-          <p id="profile-email-error" className="text-destructive text-xs" role="alert">
+          <p id="profile-email-error" className="text-xs text-destructive" role="alert">
             {errors.email.message}
           </p>
         )}
       </div>
 
-      <Button
-        type="submit"
-        disabled={isPending || !isDirty}
-        className="mt-2"
-      >
+      <Button type="submit" disabled={isPending || !isDirty} className="mt-2">
         {isPending ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />

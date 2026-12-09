@@ -1,8 +1,8 @@
-import { DashboardStats } from "./stats";
-import { RevenueChart } from "./revenue-chart";
-import { RefundReturnRateChart } from "./refund-return-rate-chart";
-import { CategoryRankChart } from "./category-rank-chart";
-import { QuickActions } from "./quick-actions";
+import { DashboardStats } from './stats';
+import { RevenueChart } from './revenue-chart';
+import { RefundReturnRateChart } from './refund-return-rate-chart';
+import { CategoryRankChart } from './category-rank-chart';
+import { QuickActions } from './quick-actions';
 
 export function Dashboard() {
   return (

@@ -17,36 +17,24 @@ describe('formatApiError', () => {
   });
 
   it('formats AxiosError with nested API error payload', () => {
-    const error = new AxiosError(
-      'Request failed',
-      'ERR_BAD_REQUEST',
-      undefined,
-      undefined,
-      {
-        data: { error: { message: 'Invalid credentials' } },
-        status: 401,
-        statusText: 'Unauthorized',
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-      }
-    );
+    const error = new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+      data: { error: { message: 'Invalid credentials' } },
+      status: 401,
+      statusText: 'Unauthorized',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    });
     expect(formatApiError(error)).toBe('Invalid credentials');
   });
 
   it('formats AxiosError with top-level message', () => {
-    const error = new AxiosError(
-      'Request failed',
-      'ERR_BAD_REQUEST',
-      undefined,
-      undefined,
-      {
-        data: { message: 'Direct message from server' },
-        status: 400,
-        statusText: 'Bad Request',
-        headers: {},
-        config: { headers: new AxiosHeaders() },
-      }
-    );
+    const error = new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+      data: { message: 'Direct message from server' },
+      status: 400,
+      statusText: 'Bad Request',
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+    });
     expect(formatApiError(error)).toBe('Direct message from server');
   });
 

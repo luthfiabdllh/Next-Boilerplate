@@ -1,12 +1,6 @@
 import type { Metadata } from 'next';
 import { ForgotPasswordForm } from '@/features/auth/components/forgot-password-form';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { BrandMark } from '@/components/shared/brand-mark';
 
 export const metadata: Metadata = {
@@ -20,9 +14,7 @@ export default function ForgotPasswordPage() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
           <BrandMark className="mx-auto mb-4 size-12 rounded-xl" />
-          <h1 className="text-3xl font-bold tracking-tight">
-            Forgot password?
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight">Forgot password?</h1>
           <p className="mt-2 text-muted-foreground">
             Enter your email to receive a password reset link
           </p>

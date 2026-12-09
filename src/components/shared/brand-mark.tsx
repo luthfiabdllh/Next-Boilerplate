@@ -16,10 +16,10 @@ export function BrandMark({ className }: BrandMarkProps) {
       aria-hidden="true"
       className={cn(
         'flex shrink-0 items-center justify-center bg-foreground text-background',
-        className
+        className,
       )}
     >
-      <div className="grid grid-cols-2 gap-[12%] size-[40%]">
+      <div className="grid size-[40%] grid-cols-2 gap-[12%]">
         <span className="rounded-[1px] bg-background" />
         <span className="rounded-[1px] bg-background" />
         <span className="rounded-[1px] bg-background" />

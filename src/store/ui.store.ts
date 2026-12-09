@@ -38,6 +38,6 @@ export const useUIStore = create<UIState>()(
         colorPreset: state.colorPreset,
         radius: state.radius,
       }),
-    }
-  )
+    },
+  ),
 );

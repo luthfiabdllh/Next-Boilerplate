@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   LayoutGrid,
   BarChart3,
@@ -13,8 +13,8 @@ import {
   Plus,
   Search,
   HelpCircle,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import {
   Sidebar,
   SidebarContent,
@@ -24,17 +24,13 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-} from "@/components/ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { NavGroup } from "@/components/layouts/nav-group";
-import { LatestChange } from "@/components/layouts/latest-change";
-import { BrandMark } from "@/components/shared/brand-mark";
-import { siteConfig } from "@/config/site";
-import type { SidebarNavGroup } from "@/components/layouts/nav-config";
+} from '@/components/ui/sidebar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { NavGroup } from '@/components/layouts/nav-group';
+import { LatestChange } from '@/components/layouts/latest-change';
+import { BrandMark } from '@/components/shared/brand-mark';
+import { siteConfig } from '@/config/site';
+import type { SidebarNavGroup } from '@/components/layouts/nav-config';
 
 interface AppSidebarProps {
   userName?: string;
@@ -45,75 +41,75 @@ export function AppSidebar({}: AppSidebarProps = {}) {
   const pathname = usePathname();
 
   const isRouteActive = (route: string) => {
-    return pathname === `/${route}` || (route === "dashboard" && pathname === "/");
+    return pathname === `/${route}` || (route === 'dashboard' && pathname === '/');
   };
 
   const navGroups: SidebarNavGroup[] = [
     {
-      label: "Overview",
+      label: 'Overview',
       items: [
         {
-          title: "Dashboard",
-          path: "/dashboard",
+          title: 'Dashboard',
+          path: '/dashboard',
           icon: <LayoutGrid className="size-4 shrink-0" />,
-          isActive: isRouteActive("dashboard"),
+          isActive: isRouteActive('dashboard'),
         },
         {
-          title: "Sales",
-          path: "/dashboard",
+          title: 'Sales',
+          path: '/dashboard',
           icon: <BarChart3 className="size-4 shrink-0" />,
         },
       ],
     },
     {
-      label: "Store",
+      label: 'Store',
       items: [
         {
-          title: "Orders",
-          path: "/dashboard",
+          title: 'Orders',
+          path: '/dashboard',
           icon: <ShoppingCart className="size-4 shrink-0" />,
           subItems: [
-            { title: "All orders", path: "/dashboard" },
-            { title: "Unfulfilled", path: "/dashboard" },
-            { title: "Returns", path: "/dashboard" },
+            { title: 'All orders', path: '/dashboard' },
+            { title: 'Unfulfilled', path: '/dashboard' },
+            { title: 'Returns', path: '/dashboard' },
           ],
         },
         {
-          title: "Products",
-          path: "/dashboard",
+          title: 'Products',
+          path: '/dashboard',
           icon: <FileText className="size-4 shrink-0" />,
           subItems: [
-            { title: "Catalog", path: "/dashboard" },
-            { title: "Inventory", path: "/dashboard" },
-            { title: "Collections", path: "/dashboard" },
+            { title: 'Catalog', path: '/dashboard' },
+            { title: 'Inventory', path: '/dashboard' },
+            { title: 'Collections', path: '/dashboard' },
           ],
         },
         {
-          title: "Customers",
-          path: "/users",
+          title: 'Customers',
+          path: '/users',
           icon: <Users className="size-4 shrink-0" />,
-          roles: ["admin", "moderator"],
-          isActive: isRouteActive("users"),
+          roles: ['admin', 'moderator'],
+          isActive: isRouteActive('users'),
         },
         {
-          title: "Marketing",
-          path: "/dashboard",
+          title: 'Marketing',
+          path: '/dashboard',
           icon: <Megaphone className="size-4 shrink-0" />,
         },
       ],
     },
     {
-      label: "Settings",
+      label: 'Settings',
       items: [
         {
-          title: "Store settings",
-          path: "/settings",
+          title: 'Store settings',
+          path: '/settings',
           icon: <Settings className="size-4 shrink-0" />,
-          isActive: isRouteActive("settings") || isRouteActive("profile"),
+          isActive: isRouteActive('settings') || isRouteActive('profile'),
           subItems: [
-            { title: "Store profile", path: "/profile" },
-            { title: "Shipping & delivery", path: "/settings" },
-            { title: "Payments", path: "/settings" },
+            { title: 'Store profile', path: '/profile' },
+            { title: 'Shipping & delivery', path: '/settings' },
+            { title: 'Payments', path: '/settings' },
           ],
         },
       ],
@@ -127,14 +123,14 @@ export function AppSidebar({}: AppSidebarProps = {}) {
         <SidebarMenuButton
           size="lg"
           asChild
-          className="hover:bg-transparent justify-start p-0 transition-all duration-300 ease-in-out"
+          className="justify-start p-0 transition-all duration-300 ease-in-out hover:bg-transparent"
         >
           <Link
             href="/dashboard"
-            className="flex items-center justify-start gap-2.5 group-data-[collapsible=icon]:gap-0 transition-all duration-300 ease-in-out"
+            className="flex items-center justify-start gap-2.5 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:gap-0"
           >
             <BrandMark className="size-8 rounded-md transition-transform duration-300 ease-in-out hover:scale-105" />
-            <span className="font-semibold text-sm tracking-tight text-foreground transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0 max-w-28 opacity-100">
+            <span className="max-w-28 overflow-hidden text-sm font-semibold tracking-tight whitespace-nowrap text-foreground opacity-100 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0">
               {siteConfig.name}
             </span>
           </Link>
@@ -144,17 +140,17 @@ export function AppSidebar({}: AppSidebarProps = {}) {
       {/* Main Content */}
       <SidebarContent className="px-2 transition-all duration-300 ease-in-out">
         {/* Quick Action + Search button row */}
-        <SidebarGroup className="p-0 mb-3 group-data-[collapsible=icon]:mb-2 transition-all duration-300 ease-in-out">
+        <SidebarGroup className="mb-3 p-0 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:mb-2">
           <div className="flex items-center justify-start gap-2 px-0 transition-all duration-300 ease-in-out">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
-                  className="flex-1 justify-start gap-2 bg-foreground text-background hover:bg-foreground/90 font-medium text-xs h-8 rounded-md group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:p-2 group-data-[collapsible=icon]:flex-none transition-all duration-300 ease-in-out overflow-hidden"
+                  className="h-8 flex-1 justify-start gap-2 overflow-hidden rounded-md bg-foreground text-xs font-medium text-background transition-all duration-300 ease-in-out group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:w-8 group-data-[collapsible=icon]:min-w-8 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:p-2 hover:bg-foreground/90"
                   asChild
                 >
                   <Link href="/dashboard" className="flex items-center justify-start gap-2">
                     <Plus className="size-4 shrink-0 transition-transform duration-300 ease-in-out" />
-                    <span className="transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0 max-w-28 opacity-100">
+                    <span className="max-w-28 overflow-hidden whitespace-nowrap opacity-100 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0">
                       Add product
                     </span>
                   </Link>
@@ -166,7 +162,7 @@ export function AppSidebar({}: AppSidebarProps = {}) {
               aria-label="Search"
               size="icon"
               variant="outline"
-              className="size-8 shrink-0 rounded-md border-border/60 transition-all duration-300 ease-in-out overflow-hidden group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:scale-75 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:pointer-events-none"
+              className="size-8 shrink-0 overflow-hidden rounded-md border-border/60 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:scale-75 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:opacity-0"
             >
               <Search className="size-4 text-muted-foreground transition-transform duration-300 ease-in-out" />
             </Button>
@@ -188,20 +184,20 @@ export function AppSidebar({}: AppSidebarProps = {}) {
           readMoreLabel="Changelog"
           readMoreHref="#"
         />
-        <SidebarMenu className="mt-2 group-data-[collapsible=icon]:mt-0 transition-all duration-300 ease-in-out">
+        <SidebarMenu className="mt-2 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:mt-0">
           <SidebarMenuItem className="transition-all duration-300 ease-in-out">
             <SidebarMenuButton
               asChild
               tooltip="Seller help"
-              className="text-muted-foreground hover:text-foreground text-xs justify-start transition-all duration-300 ease-in-out"
+              className="justify-start text-xs text-muted-foreground transition-all duration-300 ease-in-out hover:text-foreground"
               size="sm"
             >
               <Link
                 href="/settings"
-                className="flex items-center justify-start gap-2 group-data-[collapsible=icon]:gap-0 transition-all duration-300 ease-in-out"
+                className="flex items-center justify-start gap-2 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:gap-0"
               >
                 <HelpCircle className="size-4 shrink-0 transition-transform duration-300 ease-in-out" />
-                <span className="transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0 max-w-28 opacity-100">
+                <span className="max-w-28 overflow-hidden whitespace-nowrap opacity-100 transition-all duration-300 ease-in-out group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0">
                   Seller help
                 </span>
               </Link>

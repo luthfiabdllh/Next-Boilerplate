@@ -46,10 +46,9 @@ export class BackendTimeoutError extends Error {
  */
 export async function backendFetch(
   path: string,
-  { json, token, headers, timeoutMs = DEFAULT_TIMEOUT_MS, ...init }: BackendFetchOptions = {}
+  { json, token, headers, timeoutMs = DEFAULT_TIMEOUT_MS, ...init }: BackendFetchOptions = {},
 ): Promise<Response> {
-  const bearer =
-    token === undefined ? (await cookies()).get('access_token')?.value : token;
+  const bearer = token === undefined ? (await cookies()).get('access_token')?.value : token;
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);

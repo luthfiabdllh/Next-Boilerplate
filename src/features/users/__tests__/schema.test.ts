@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  createUserSchema,
-  updateUserSchema,
-  userFilterSchema,
-} from '@/features/users/types';
+import { createUserSchema, updateUserSchema, userFilterSchema } from '@/features/users/types';
 
 describe('Users Schemas', () => {
   describe('createUserSchema', () => {
@@ -23,7 +19,7 @@ describe('Users Schemas', () => {
           name: 'J',
           email: 'invalid',
           role: 'user',
-        }).success
+        }).success,
       ).toBe(false);
     });
   });

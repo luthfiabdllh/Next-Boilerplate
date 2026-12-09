@@ -31,7 +31,7 @@ export function proxy(req: NextRequest) {
     if (origin && !ALLOWED_ORIGINS.includes(origin)) {
       return NextResponse.json(
         { success: false, error: { code: 403, message: 'Forbidden origin' } },
-        { status: 403 }
+        { status: 403 },
       );
     }
   }

@@ -21,7 +21,7 @@ export function formatDate(
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-  }
+  },
 ): string {
   return new Intl.DateTimeFormat(locale, options).format(new Date(date));
 }
