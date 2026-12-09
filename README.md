@@ -329,6 +329,36 @@ E2E tests cover:
 - Root route navigation
 - Logout button accessibility
 
+### E2E Strategy (Hybrid)
+
+E2E testing is split between this repo and a separate Playwright repo:
+
+| | This repo (`e2e/`) | Separate Playwright repo |
+|---|---|---|
+| **Scope** | Smoke: auth, proxy/session redirects, 1–2 critical paths | Full regression, business flows, cross-app |
+| **Target** | Local build in CI | Staging / preview deployment URL |
+| **When** | Every PR (merge gate) | Nightly / post-deploy |
+| **Size** | ~10–20 tests, < 1 min | Unlimited |
+
+Rules:
+- Keep `e2e/` small — it guards the security layers (`proxy.ts`, `verifySession()`, Route Handlers) that are excluded from Vitest coverage.
+- Treat selectors (`id`, `aria-label`, labels, `data-testid`) as a contract with the external repo; coordinate before renaming them.
+- The external suite uses real test accounts on staging — never `AUTH_BYPASS`.
+
+To trigger the external suite after a deploy, add a step like this to your deploy workflow:
+
+```yaml
+- name: Trigger regression suite
+  uses: peter-evans/repository-dispatch@v3
+  with:
+    token: ${{ secrets.E2E_REPO_TOKEN }}       # PAT with access to the E2E repo
+    repository: your-org/your-app-e2e
+    event-type: app-deployed
+    client-payload: '{"sha": "${{ github.sha }}", "base_url": "${{ steps.deploy.outputs.url }}"}'
+```
+
+The E2E repo listens with `on: repository_dispatch: types: [app-deployed]` and sets `PLAYWRIGHT_BASE_URL` from `github.event.client_payload.base_url`.
+
 ---
 
 ## CI/CD Pipeline

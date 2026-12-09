@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Playwright configuration — targets the Next.js dev/preview server.
  *
+ * SCOPE: smoke tests only (auth, redirects, critical paths). Full regression
+ * lives in a separate Playwright repo — see "E2E Strategy (Hybrid)" in README.
+ *
  * Run with: npm run test:e2e
  * Interactive UI: npm run test:e2e:ui
  */

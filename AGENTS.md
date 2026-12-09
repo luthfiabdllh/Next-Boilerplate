@@ -92,5 +92,12 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 - E2E tests (Playwright): `e2e/*.spec.ts`. Run with `npm run test:e2e`.
 - Do not place Playwright spec files inside `src/` — Vitest will try to run them and fail.
 - Server-only code (proxy.ts, verify-session.ts, Route Handlers, api-client.ts) is excluded from Vitest coverage — these are covered by Playwright.
+
+### E2E strategy (hybrid)
+
+- `e2e/` in this repo is a **smoke suite only**: auth flow, proxy/session redirects, and at most 1–2 critical paths per feature. It gates every PR, so keep it fast (~10–20 tests, < 1 min on Chromium).
+- Full regression, business flows, and cross-app scenarios live in a **separate Playwright repo** that runs against staging/preview deployments (nightly or post-deploy). Do not add regression-style tests here.
+- Selectors used by E2E (`id`, `aria-label`, accessible labels, `data-testid`) are a **contract** with the external repo. Do not rename or remove them without flagging it — the external suite breaks silently.
+- Never rely on `AUTH_BYPASS` in any E2E test; it is dev-only and tests must exercise the real auth layers.
 <!-- END:project-conventions -->
 
