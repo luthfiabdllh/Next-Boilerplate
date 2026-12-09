@@ -12,7 +12,7 @@ import { useForgotPassword } from '../api/use-mutations';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { formatApiError } from '@/lib/api-response';
+import { formatApiError } from '@/lib/format-api-error';
 
 export function ForgotPasswordForm() {
   const [isSubmitted, setIsSubmitted] = React.useState(false);

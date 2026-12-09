@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { authKeys } from './query-keys';
 import { toast } from 'sonner';
-import { formatApiError } from '@/lib/api-response';
+import { formatApiError } from '@/lib/format-api-error';
 import type {
   LoginDTO,
   RegisterDTO,

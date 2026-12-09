@@ -3,7 +3,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { apiClient } from '@/lib/api-client';
-import { formatApiError, type ApiResponse } from '@/lib/api-response';
+import { formatApiError } from '@/lib/format-api-error';
+import type { ApiResponse } from '@/lib/api-response';
 import { usersKeys } from './query-keys';
 import type { CreateUserDTO, UpdateUserDTO, UserEntity } from '../types';
 
