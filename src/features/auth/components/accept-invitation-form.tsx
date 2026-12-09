@@ -46,23 +46,23 @@ export function AcceptInvitationForm({ token }: { token: string }) {
       aria-label="Accept invitation form"
     >
       <div className="space-y-1.5">
-        <Label htmlFor="invite-name">Full name</Label>
+        <Label htmlFor="accept-name">Full name</Label>
         <Input
-          id="invite-name"
+          id="accept-name"
           autoComplete="name"
           disabled={pending}
           aria-invalid={Boolean(errors.name)}
-          aria-describedby={errors.name ? 'invite-name-error' : undefined}
+          aria-describedby={errors.name ? 'accept-name-error' : undefined}
           {...register('name')}
         />
         {errors.name && (
-          <p id="invite-name-error" role="alert" className="text-xs text-destructive">
+          <p id="accept-name-error" role="alert" className="text-xs text-destructive">
             {errors.name.message}
           </p>
         )}
       </div>
-      <PasswordFields idPrefix="invite" register={register} errors={errors} disabled={pending} />
-      <Button id="invite-submit" type="submit" className="w-full" disabled={pending}>
+      <PasswordFields idPrefix="accept" register={register} errors={errors} disabled={pending} />
+      <Button id="accept-submit" type="submit" className="w-full" disabled={pending}>
         {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
         Create account
       </Button>

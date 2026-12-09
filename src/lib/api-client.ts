@@ -10,6 +10,29 @@ import axios from 'axios';
 let refreshPromise: Promise<void> | null = null;
 
 /**
+ * Public sign-in endpoints: their 401 means "wrong credentials / expired
+ * sign-in step", not "session expired" — the form shows the error instead of
+ * refreshing and redirecting to /login.
+ */
+const NO_REFRESH_PATHS = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+  '/auth/mfa/verify',
+  '/auth/mfa/enroll/',
+  '/auth/forgot-password',
+  '/auth/reset-password',
+  '/auth/verify-email',
+  '/auth/invitations/accept',
+];
+
+/** Whether a failed BFF call should go through the refresh-token flow. */
+export function shouldRefreshOn401(url: string | undefined): boolean {
+  const path = (url ?? '').replace(/^https?:\/\/[^/]+/, '').replace(/^\/api(?=\/)/, '');
+  return !NO_REFRESH_PATHS.some((prefix) => path.startsWith(prefix));
+}
+
+/**
  * Calls the /api/auth/refresh Route Handler to refresh the access token.
  * The Route Handler sets a new httpOnly cookie — no token is returned to JS.
  */
@@ -54,7 +77,12 @@ apiClient.interceptors.response.use(
 
     // Only attempt refresh once per request, and not for refresh requests themselves
     const isRefreshRequest = originalRequest?.headers?.['X-Refresh-Request'];
-    if (error.response?.status === 401 && !originalRequest?._retry && !isRefreshRequest) {
+    if (
+      error.response?.status === 401 &&
+      !originalRequest?._retry &&
+      !isRefreshRequest &&
+      shouldRefreshOn401(originalRequest?.url)
+    ) {
       originalRequest._retry = true;
 
       // Share the refresh promise across concurrent 401 responses

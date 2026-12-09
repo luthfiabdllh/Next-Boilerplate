@@ -16,6 +16,15 @@ const ADMIN = {
 
 test.skip(!process.env.E2E_BACKEND, 'Set E2E_BACKEND=1 with nest-boilerplate running');
 
+test('wrong credentials show the error on the login form', async ({ page }) => {
+  await page.goto('/login');
+  await page.getByLabel('Email address').fill('nobody@example.test');
+  await page.getByLabel('Password').fill('wrong-password-123');
+  await page.locator('#login-submit').click();
+  await expect(page.getByTestId('login-error')).toContainText('Invalid email or password');
+  await expect(page).toHaveURL(/\/login$/);
+});
+
 test.describe('With the backend', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/login');

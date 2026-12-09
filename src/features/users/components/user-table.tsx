@@ -161,6 +161,8 @@ export function UserTable() {
           <div className="relative min-w-48 sm:w-72">
             <Search className="absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
+              id="users-search"
+              aria-label="Search users"
               placeholder="Search users..."
               value={filters.search ?? ''}
               onChange={handleSearchChange}
@@ -171,7 +173,7 @@ export function UserTable() {
           {/* Role Filter */}
           <div className="w-36">
             <Select value={filters.role ?? 'all'} onValueChange={handleRoleChange}>
-              <SelectTrigger>
+              <SelectTrigger id="users-role-filter" aria-label="Filter by role">
                 <SelectValue placeholder="Filter by role" />
               </SelectTrigger>
               <SelectContent>
@@ -186,7 +188,7 @@ export function UserTable() {
           {/* Status Filter */}
           <div className="w-36">
             <Select value={filters.status ?? 'all'} onValueChange={handleStatusChange}>
-              <SelectTrigger>
+              <SelectTrigger id="users-status-filter" aria-label="Filter by status">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
@@ -267,7 +269,7 @@ export function UserTable() {
               </TableRow>
             ) : (
               items.map((user) => (
-                <TableRow key={user.id}>
+                <TableRow key={user.id} data-testid="user-row">
                   <TableCell className="font-medium">{user.name}</TableCell>
                   <TableCell className="text-muted-foreground">{user.email}</TableCell>
                   <TableCell>

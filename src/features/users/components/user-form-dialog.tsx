@@ -199,7 +199,7 @@ export function UserFormDialog({ open, onOpenChange, user }: UserFormDialogProps
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isPending}>
+            <Button id="user-form-submit" type="submit" disabled={isPending}>
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isEditing ? 'Save Changes' : 'Create User'}
             </Button>

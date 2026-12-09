@@ -192,6 +192,23 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 - Selectors used by E2E (`id`, `aria-label`, accessible labels, `data-testid`) are a **contract** with the external repo. Do not rename or remove them without flagging it — the external suite breaks silently.
 - Never rely on `AUTH_BYPASS` in any E2E test; it is dev-only and tests must exercise the real auth layers.
 
+### Selector contract
+
+Used by this repo's `e2e/` and the external regression repo (`Playwright-Boilerplate`). Add to this table when adding a selector a test needs; never rename one without flagging it.
+
+| Area               | Selectors                                                                                                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login              | `#login-email`, `#login-password`, `#login-submit` (aria-label "Sign in"), `#login-email-error`, `#login-password-error`, `[data-testid=login-error]`, `[data-testid=login-unverified]`, `#login-resend-verification`, `#oauth-<provider>`  |
+| 2FA at sign-in     | form "Two-factor verification", `#mfa-code` / `#mfa-recovery-code`, `#mfa-remember`, `#mfa-submit`, `#mfa-error`                                                                                                                            |
+| 2FA setup          | `[data-testid=mfa-secret]`, `#mfa-setup-code`, `#mfa-setup-submit`, `[data-testid=recovery-codes]`, `#recovery-codes-done`                                                                                                                  |
+| Register / forgot  | `#register-name`, `#register-email`, `#register-password`, `#register-confirm-password`, `#register-submit`; `#forgot-email`, `#forgot-submit`                                                                                              |
+| Email links        | `/reset-password`: `#reset-password`, `#reset-confirm-password`, `#reset-submit`; `/verify-email`: `[data-testid=verify-email-success]`; `/accept-invite`: `#accept-name`, `#accept-password`, `#accept-confirm-password`, `#accept-submit` |
+| Shell              | `#main-content`, `#dashboard-header`, user menu aria-label "User menu for <name>", `#logout-button`                                                                                                                                         |
+| Users              | `#users-search`, `#users-role-filter`, `#users-status-filter`, `[data-testid=user-row]` (button "Actions" inside), dialog `#user-name` `#user-email` `#user-role` `#user-status` `#user-form-submit`                                        |
+| Invitations        | `#invite-email`, `#invite-role`, `#invite-send`, region "Open invitations", button "Revoke invitation for <email>"                                                                                                                          |
+| Profile & security | `#profile-name`, `#profile-email`, `#current-password`, `#new-password`, `#confirm-new-password`, `[data-testid=mfa-status]`, `#mfa-enable`, `#mfa-dialog-code`, `#mfa-disable-password`                                                    |
+| Audit log          | form "Audit log filters" (`#audit-filter-action`, `#audit-filter-entityType`, ...), `[data-testid=audit-log-row]`                                                                                                                           |
+
 <!-- END:project-conventions -->
 
 <!-- BEGIN:nextjs-agent-upgrade -->

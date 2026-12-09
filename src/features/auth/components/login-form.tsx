@@ -33,6 +33,7 @@ export function LoginForm({ redirectTo = '/dashboard', onStep }: LoginFormProps)
   const loginMutation = useLogin();
   const resendVerification = useResendVerification();
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
@@ -48,6 +49,7 @@ export function LoginForm({ redirectTo = '/dashboard', onStep }: LoginFormProps)
 
   const onSubmit = async (data: LoginDTO) => {
     setUnverifiedEmail(null);
+    setFormError(null);
     try {
       const step = await loginMutation.mutateAsync(data);
 
@@ -64,7 +66,9 @@ export function LoginForm({ redirectTo = '/dashboard', onStep }: LoginFormProps)
         return;
       }
       // Invalid credentials, account locked (423), deactivated, ...
-      toast.error(formatApiError(err, 'Something went wrong. Please try again.'));
+      const message = formatApiError(err, 'Something went wrong. Please try again.');
+      setFormError(message);
+      toast.error(message);
     }
   };
 
@@ -149,8 +153,22 @@ export function LoginForm({ redirectTo = '/dashboard', onStep }: LoginFormProps)
         )}
       </div>
 
+      {formError && (
+        <p
+          data-testid="login-error"
+          role="alert"
+          className="rounded-md border border-destructive/50 p-3 text-sm text-destructive"
+        >
+          {formError}
+        </p>
+      )}
+
       {unverifiedEmail && (
-        <div role="alert" className="space-y-2 rounded-md border p-3 text-sm">
+        <div
+          data-testid="login-unverified"
+          role="alert"
+          className="space-y-2 rounded-md border p-3 text-sm"
+        >
           <p>Please verify your email address first — check your inbox for the link.</p>
           <Button
             id="login-resend-verification"
