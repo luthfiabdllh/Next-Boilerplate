@@ -62,7 +62,8 @@ test.describe('Authentication Flow', () => {
 
         await page.goto(`${BASE_URL}${path}`);
 
-        await expect(page).toHaveURL(/\/login$/);
+        // ?next= brings the user back after login
+        await expect(page).toHaveURL(`${BASE_URL}/login?next=${encodeURIComponent(path)}`);
       });
     }
 

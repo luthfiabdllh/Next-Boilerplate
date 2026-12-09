@@ -46,7 +46,11 @@ export function proxy(req: NextRequest) {
   if (!isPublicRoute && !isAuthBypassEnabled) {
     const token = req.cookies.get('access_token')?.value;
     if (!token) {
-      return NextResponse.redirect(new URL('/login', req.url));
+      const loginUrl = new URL('/login', req.url);
+      if (pathname !== '/') {
+        loginUrl.searchParams.set('next', pathname + req.nextUrl.search);
+      }
+      return NextResponse.redirect(loginUrl);
     }
   }
 

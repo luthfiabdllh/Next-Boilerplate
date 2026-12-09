@@ -18,7 +18,12 @@ import { cn } from '@/lib/utils';
  * Login form — uses react-hook-form + Zod v4 + TanStack Query mutation.
  * All aria-labels are present for accessibility compliance.
  */
-export function LoginForm() {
+interface LoginFormProps {
+  /** Where to go after login — already validated by `safeRedirectPath()`. */
+  redirectTo?: string;
+}
+
+export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {
   const router = useRouter();
   const loginMutation = useLogin();
 
@@ -40,7 +45,7 @@ export function LoginForm() {
 
       if (result.success) {
         toast.success('Signed in successfully!');
-        router.push('/dashboard');
+        router.push(redirectTo);
         router.refresh();
       } else {
         toast.error(result.error?.message ?? 'Invalid email or password');

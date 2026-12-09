@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LoginForm } from '@/features/auth/components/login-form';
+import { safeRedirectPath } from '@/lib/safe-redirect';
 import {
   Card,
   CardContent,
@@ -14,7 +15,13 @@ export const metadata: Metadata = {
   description: 'Sign in to access your dashboard.',
 };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const redirectTo = safeRedirectPath((await searchParams).next);
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
       <div className="w-full max-w-md space-y-6">
@@ -40,7 +47,7 @@ export default function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <LoginForm />
+            <LoginForm redirectTo={redirectTo} />
           </CardContent>
         </Card>
 

@@ -72,7 +72,8 @@ apiClient.interceptors.response.use(
       } catch {
         // Refresh failed — redirect to login
         if (typeof window !== 'undefined') {
-          window.location.href = '/login';
+          const next = encodeURIComponent(window.location.pathname + window.location.search);
+          window.location.href = `/login?next=${next}`;
         }
         return Promise.reject(error);
       }

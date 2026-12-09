@@ -1,13 +1,19 @@
 import type { Metadata } from 'next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ThemeCustomizerContent } from '@/components/shared/theme-customizer';
+import { verifySession } from '@/lib/verify-session';
+import { hasPermission } from '@/lib/rbac';
 
 export const metadata: Metadata = {
   title: 'Settings',
   description: 'System preferences and application configuration',
 };
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const session = await verifySession();
+  // Appearance is a personal preference (all roles); project config needs settings:manage
+  const canManageSettings = hasPermission(session?.role, 'settings:manage');
+
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
@@ -34,19 +40,21 @@ export default function SettingsPage() {
         </Card>
 
         {/* Template Guidelines Card */}
-        <Card className="md:col-span-2">
-          <CardHeader>
-            <CardTitle>Project Configuration Blueprint</CardTitle>
-            <CardDescription>
-              Custom settings and defaults for future projects.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-sm text-muted-foreground">
-              Use this section as a blueprint to add project-specific configurations (e.g. organization billing, webhook endpoints, API keys, email notification preferences, and team roles).
-            </div>
-          </CardContent>
-        </Card>
+        {canManageSettings && (
+          <Card className="md:col-span-2">
+            <CardHeader>
+              <CardTitle>Project Configuration Blueprint</CardTitle>
+              <CardDescription>
+                Custom settings and defaults for future projects.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="text-sm text-muted-foreground">
+                Use this section as a blueprint to add project-specific configurations (e.g. organization billing, webhook endpoints, API keys, email notification preferences, and team roles).
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
