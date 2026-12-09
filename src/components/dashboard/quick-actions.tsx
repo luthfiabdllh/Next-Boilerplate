@@ -1,3 +1,4 @@
+// ⚠️ MOCK — demo shortcuts. Replace with project-specific actions.
 import Link from "next/link";
 import {
   PackagePlus,

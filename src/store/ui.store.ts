@@ -3,22 +3,17 @@ import { persist } from 'zustand/middleware';
 import type { ThemePresetKey } from '@/lib/theme';
 
 /**
- * UI State Store — Transient UI state ONLY.
+ * UI State Store — client-only UI preferences.
  *
  * STRICT RULE: This store is for UI concerns only.
  * PROHIBITED: Storing API responses, database entities, or auth state here.
  * All server/remote state belongs to TanStack Query.
+ *
+ * NOT in this store (they have their own source of truth):
+ * - Sidebar open/collapsed → shadcn `SidebarProvider` (`useSidebar()`)
+ * - Light/dark/system mode → `next-themes` (`useTheme()`)
  */
 interface UIState {
-  // Sidebar
-  isSidebarOpen: boolean;
-  toggleSidebar: () => void;
-  setSidebarOpen: (open: boolean) => void;
-
-  // Mode Theme (light | dark | system)
-  theme: 'light' | 'dark' | 'system';
-  setTheme: (theme: 'light' | 'dark' | 'system') => void;
-
   // TweakCN Color Preset & Radius
   colorPreset: ThemePresetKey;
   setColorPreset: (preset: ThemePresetKey) => void;
@@ -29,15 +24,6 @@ interface UIState {
 export const useUIStore = create<UIState>()(
   persist(
     (set) => ({
-      // Sidebar
-      isSidebarOpen: true,
-      toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
-      setSidebarOpen: (open) => set({ isSidebarOpen: open }),
-
-      // Theme Mode
-      theme: 'system',
-      setTheme: (theme) => set({ theme }),
-
       // TweakCN Preset
       colorPreset: 'modern-minimal',
       setColorPreset: (colorPreset) => set({ colorPreset }),
@@ -49,7 +35,6 @@ export const useUIStore = create<UIState>()(
     {
       name: 'ui-storage',
       partialize: (state) => ({
-        theme: state.theme,
         colorPreset: state.colorPreset,
         radius: state.radius,
       }),

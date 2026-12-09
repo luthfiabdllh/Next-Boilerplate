@@ -1,4 +1,5 @@
 "use client";
+// ⚠️ MOCK — hard-coded demo data. Replace with a TanStack Query hook per project.
 
 import React from "react";
 import { LabelList, Pie, PieChart } from "recharts";

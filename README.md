@@ -82,6 +82,7 @@ src/
 │   │   ├── role-guard.tsx        # <Can> and <RoleGuard> authorization components
 │   │   └── theme-customizer.tsx  # TweakCN theme customizer & CSS exporter
 │   ├── layouts/                  # App shell components (@efferd/dashboard-4)
+│   │   ├── nav-config.ts         # Sidebar nav item/group types (items live in app-sidebar.tsx)
 │   │   ├── app-shell.tsx         # Root layout shell with SidebarProvider & SidebarInset
 │   │   ├── app-sidebar.tsx       # Floating collapsible sidebar with left-anchored icons & RBAC nav
 │   │   ├── app-header.tsx        # Top header with trigger, breadcrumbs, notifications & user profile
@@ -108,8 +109,13 @@ src/
 │       ├── components/           # UserTable, UserFormDialog
 │       └── types/index.ts        # Zod schemas + User entity types
 ├── lib/
-│   ├── api-client.ts             # Axios instance + refresh interceptor
-│   ├── api-response.ts           # Standard API response & error formatters
+│   ├── api-client.ts             # Axios instance + refresh interceptor (client only)
+│   ├── api-response.ts           # apiSuccess/apiError + response envelope types (server)
+│   ├── format-api-error.ts       # formatApiError() for toasts (client)
+│   ├── backend-fetch.ts          # backendFetch() — the only way to call the backend (server-only)
+│   ├── authorize.ts              # authorize(permission) guard for Route Handlers (server-only)
+│   ├── auth-cookies.ts           # set/clear auth cookies (server-only)
+│   ├── auth-bypass.ts            # Dev-only AUTH_BYPASS flag + fake admin user
 │   ├── formater.ts               # Number, currency, and chart date formatters
 │   ├── get-query-client.ts       # Singleton QueryClient (React cache)
 │   ├── rbac.ts                   # Role & Permission definitions + matrix
@@ -117,12 +123,14 @@ src/
 │   ├── verify-session.ts         # jose JWT verification (server-only)
 │   └── utils.ts                  # cn(), formatDate(), etc.
 ├── hooks/
+│   ├── use-mobile.ts             # Mobile breakpoint hook (used by shadcn sidebar)
 │   └── use-permissions.ts        # Authorization hook for Client Components
 ├── providers/
 │   ├── query-provider.tsx        # TanStack Query provider
 │   └── theme-provider.tsx        # next-themes + TweakCN preset sync provider
 ├── store/
-│   └── ui.store.ts               # Zustand UI store (sidebar, theme)
+│   └── ui.store.ts               # Zustand UI store (TweakCN preset, radius)
+├── test/                         # Vitest setup + 'server-only' stub
 ├── proxy.ts                      # ⚠️ Next.js 16 proxy (NOT middleware.ts)
 └── env.ts                        # T3 Env schema (validated at startup)
 
@@ -218,12 +226,32 @@ Request → [Layer 1: proxy.ts] → [Layer 2: dashboard layout]
 
 ### BFF Route Handlers
 
-The `src/app/api/auth/` Route Handlers act as a **Backend For Frontend (BFF)** proxy:
+Route Handlers under `src/app/api/` act as a **Backend For Frontend (BFF)** proxy. Every handler follows the same shape:
 
-- They receive requests from the client (via Axios)
-- Validate and transform the request
-- Forward to the real backend
-- Set/clear `httpOnly` cookies — **the client JS never touches tokens directly**
+```ts
+export async function POST(request: NextRequest) {
+  const auth = await authorize('products:create');      // 401 / 403
+  if (!auth.ok) return auth.response;
+
+  const result = createProductSchema.safeParse(await request.json().catch(() => null));
+  if (!result.success) return apiError('Validation failed', 422, 422, result.error.issues);
+
+  try {
+    const res = await backendFetch('/products', { method: 'POST', json: result.data });
+    if (!res.ok) return backendErrorFromResponse(res);  // 4xx pass-through, 5xx → 502
+    return apiSuccess(await res.json(), undefined, 201);
+  } catch (error) {
+    return backendErrorResponse(error);                 // timeout → 504
+  }
+}
+```
+
+- `authorize()` enforces RBAC on the server — `<Can>` in the UI only hides buttons
+- `backendFetch()` adds the Bearer token from the httpOnly cookie, a timeout, and `no-store`
+- Responses always use the envelope `{ success, data?, error?, meta? }`
+- Auth routes set/clear `httpOnly` cookies via `auth-cookies.ts` — **the client JS never touches tokens directly**
+
+> The `users` Route Handlers are an in-memory **MOCK** so the demo runs without a backend. The `auth` routes show the real pattern.
 
 The refresh token cookie is path-restricted to `/api/auth/refresh` only, so it can never be sent to other endpoints accidentally.
 
@@ -232,8 +260,9 @@ The refresh token cookie is path-restricted to `/api/auth/refresh` only, so it c
 | Concern | Where it lives |
 |---|---|
 | User profile, API data | TanStack Query (`useCurrentUser`, etc.) |
-| Sidebar open/close | Zustand `useUIStore` |
-| Theme preference | Zustand `useUIStore` (persisted to localStorage) |
+| Sidebar open/collapsed | shadcn `SidebarProvider` (`useSidebar()`) |
+| Light / dark / system mode | `next-themes` (`useTheme()`) |
+| TweakCN color preset, radius | Zustand `useUIStore` (persisted to localStorage) |
 
 > **Rule:** Never put API responses or auth state in Zustand. Use TanStack Query for all server/remote state.
 
@@ -260,7 +289,7 @@ return (
 
 ## Adding a New Feature Domain
 
-Follow the auth feature as a blueprint. Create `src/features/your-feature/`:
+Copy the structure of the `users` feature (it is the full CRUD reference), but use `backendFetch()` in its Route Handlers instead of the mock. The step-by-step checklist that AI agents follow lives in [`AGENTS.md`](./AGENTS.md#adding-a-feature-domain-eg-products).
 
 ```
 src/features/products/
@@ -271,8 +300,6 @@ src/features/products/
 │   └── use-mutations.ts     # useCreateProduct(), useDeleteProduct()
 ├── components/
 │   └── product-form.tsx
-├── hooks/
-│   └── use-product-filters.ts
 └── types/
     └── index.ts             # Zod schemas + TS types
 ```
@@ -280,12 +307,14 @@ src/features/products/
 **Checklist:**
 - [ ] Define Zod schemas in `types/index.ts`
 - [ ] Create query key factory in `api/query-keys.ts`
-- [ ] Server-side fetch in `api/server-fetch.ts` (use native `fetch`, not Axios)
-- [ ] Client-side hooks in `api/use-queries.ts` and `api/use-mutations.ts` (use Axios via `apiClient`)
-- [ ] Prefetch in the page's Server Component with `HydrationBoundary`
-- [ ] Add a BFF Route Handler in `src/app/api/your-feature/route.ts` if needed
-- [ ] Write unit tests for schemas and query keys
-- [ ] Add E2E scenarios to `e2e/`
+- [ ] BFF Route Handler in `src/app/api/products/route.ts`: `authorize()` → Zod → `backendFetch()`
+- [ ] Add `products:*` permissions to `src/lib/rbac.ts`
+- [ ] Server-side fetch in `api/server-fetch.ts` with `backendFetch()` (never Axios)
+- [ ] Client-side hooks in `api/use-queries.ts` and `api/use-mutations.ts` (Axios via `apiClient`)
+- [ ] Page in `src/app/(dashboard)/products/page.tsx`, prefetched with `HydrationBoundary`
+- [ ] Nav item in `navGroups` (`src/components/layouts/app-sidebar.tsx`), with `roles` if restricted
+- [ ] Unit tests for schemas and query keys
+- [ ] At most one smoke test in `e2e/` (see E2E Strategy)
 
 ---
 
@@ -303,12 +332,12 @@ npm run test:unit:watch
 
 Tests are in `src/**/__tests__/` directories. Coverage report is generated in `coverage/`.
 
-**Coverage scope** (files measured):
+**Coverage scope** (files measured, 80% threshold):
 - `src/features/**/types/`
 - `src/features/**/api/query-keys.ts`
-- `src/lib/utils.ts`, `src/lib/rbac.ts`, `src/lib/theme.ts`, `src/lib/api-response.ts`, `src/lib/formater.ts`
+- `src/lib/*` helpers (utils, rbac, theme, api-response, format-api-error, formater, authorize, backend-fetch, ...)
 
-> App Router files, components, and browser-only code are excluded — they're covered by Playwright.
+> App Router files, components, `proxy.ts`, `verify-session.ts`, and browser-only code are excluded — they're covered by Playwright. `server-only` is aliased to a stub in `vitest.config.ts` so server helpers can be unit-tested with mocks.
 
 ### E2E Tests (Playwright)
 

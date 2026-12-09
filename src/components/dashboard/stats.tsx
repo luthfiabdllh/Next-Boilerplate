@@ -1,3 +1,4 @@
+// ⚠️ MOCK — hard-coded demo data. Replace with a TanStack Query hook per project.
 import {
   Card,
   CardContent,

@@ -11,12 +11,59 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 This is an enterprise Next.js 16 template. The following decisions are **final and must not be changed** without explicit user approval.
 
+## Agent Workflow
+
+### Definition of done
+
+Run before reporting any task as finished:
+
+```bash
+npm run typecheck && npm run lint && npm run test:unit
+```
+
+- Also run `npx playwright test --project=chromium` when touching `proxy.ts`, `verify-session.ts`, `authorize.ts`, `auth-cookies.ts`, `src/app/api/auth/*`, the login page, or `(dashboard)/layout.tsx` (first time: `npx playwright install chromium`).
+- Also run `npm run build` when changing `next.config.ts`, `src/env.ts`, or route structure.
+
+### Adding a feature domain (e.g. `products`)
+
+`users` is the reference CRUD feature (table, filters, dialog, RBAC). Copy its **structure** — but its Route Handlers are MOCK, so take the backend calls from `src/app/api/auth/*`.
+
+1. `src/features/products/types/index.ts` — Zod schemas + inferred types (+ `__tests__/schema.test.ts`).
+2. `src/features/products/api/query-keys.ts` — key factory like `usersKeys` (+ test).
+3. `src/app/api/products/route.ts` (+ `[id]/route.ts`) — BFF: `authorize('<permission>')` → Zod `safeParse` → `backendFetch()` → `apiSuccess()` / `apiError()`.
+4. `src/features/products/api/use-queries.ts` / `use-mutations.ts` — `apiClient` + TanStack Query; invalidate with the key factory.
+5. `src/features/products/api/server-fetch.ts` (optional, `server-only`) — `backendFetch()` for RSC prefetch with `HydrationBoundary`.
+6. `src/features/products/components/` — forms/tables; wrap actions in `<Can permission="...">`.
+7. `src/app/(dashboard)/products/page.tsx` — server-side `hasPermission(session?.role, 'products:read')`.
+8. `src/lib/rbac.ts` — add `products:*` to `PERMISSIONS` and `ROLE_PERMISSIONS`.
+9. `src/components/layouts/app-sidebar.tsx` — add the nav item to `navGroups` (set `roles` if restricted; types in `nav-config.ts`).
+10. `e2e/` — at most one smoke test (see E2E strategy below).
+
+### Mock / demo code
+
+Everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`) is demo data to replace per project: users Route Handlers + `data.ts`, dashboard widgets in `src/components/dashboard/`. Placeholder sidebar items (Orders, Products, ...) point to `/dashboard`. Branding lives in `src/app/layout.tsx` (metadata), the login page logo, and the sidebar brand ("Efferd").
+
+### Backend contract
+
+The BFF expects the backend (`BACKEND_API_URL`) to provide:
+
+| Endpoint | Auth | Returns |
+|---|---|---|
+| `POST /auth/login` | none | `{ accessToken, refreshToken, user }` |
+| `POST /auth/refresh` | Bearer refresh token | `{ accessToken }` |
+| `POST /auth/register` | none | created user |
+| `POST /auth/forgot-password` | none | any 2xx |
+| `GET /auth/me` / `PATCH /auth/me` | Bearer access token | `User` |
+| `POST /auth/change-password` | Bearer access token | any 2xx |
+
+JWTs are HS256-signed with `JWT_SECRET` and carry `userId`, `email`, `role`, optional `name`.
+
 ## Proxy, NOT Middleware
 
 - The file `src/proxy.ts` uses a **named export `proxy()`** — this is the Next.js 16 convention.
 - **DO NOT create `middleware.ts`** — it is deprecated in Next.js 16.
 - `proxy.ts` does thin checks only (cookie existence + CSRF origin). **Never add JWT verification here.**
-- JWT verification lives exclusively in `src/lib/verify-session.ts` and is called from Server Component layouts.
+- JWT verification lives exclusively in `src/lib/verify-session.ts`. It is called from Server Component layouts/pages and, via `authorize()`, from Route Handlers.
 
 ## Two-Layer Auth Pattern
 
@@ -30,19 +77,23 @@ Violating this separation causes logout loops or security gaps.
 ## File Structure
 
 - All source code is under `src/`. Do **not** create files at the root `app/` level.
-- Feature domains go in `src/features/<domain>/` following the auth feature as a blueprint.
+- Feature domains go in `src/features/<domain>/` (see "Adding a feature domain" above).
 - shadcn/ui components live in `src/components/ui/` — **do not modify them directly**; override via className props.
 
 ## API Client Rules
 
 - **Client Components / hooks**: Use `apiClient` from `src/lib/api-client.ts` (Axios). Base URL points to `/api/*` (BFF layer), NOT the backend directly.
-- **Server Components / Route Handlers**: Use native `fetch()`. Never import Axios here.
-- `src/lib/verify-session.ts` is marked `'server-only'` — do not import it from Client Components.
+- **Server Components / Route Handlers**: Call the backend only through `backendFetch()` from `src/lib/backend-fetch.ts` (native `fetch` + Bearer token from cookie + timeout). Never import Axios here.
+- **Every Route Handler starts with `authorize('<permission>')`** (or `authorize()` for "any logged-in user") from `src/lib/authorize.ts`. `<Can>` / `usePermissions` only hide UI — they are not security.
+- **Response envelope**: Route Handlers return `apiSuccess()` / `apiError()` from `src/lib/api-response.ts` → `{ success, data?, error?, meta? }`. Map backend failures with `backendErrorFromResponse()` / `backendErrorResponse()`.
+- Client code may only `import type` from `api-response.ts`; show errors with `formatApiError()` from `src/lib/format-api-error.ts`.
+- `verify-session.ts`, `authorize.ts`, `backend-fetch.ts`, `auth-cookies.ts` are `'server-only'` — never import them from Client Components.
 
 ## State Management
 
 - **Server/remote state** → TanStack Query. Never store API responses in Zustand.
-- **UI state** (sidebar, theme) → `src/store/ui.store.ts` (Zustand).
+- **UI preferences** (TweakCN color preset, radius) → `src/store/ui.store.ts` (Zustand).
+- Sidebar open/collapsed → shadcn `SidebarProvider` / `useSidebar()`. Light/dark mode → `next-themes` / `useTheme()`. Do not duplicate either in Zustand.
 - QueryClient singleton: always use `getQueryClient()` from `src/lib/get-query-client.ts` in Server Components.
 
 ## RSC Prefetching
@@ -83,6 +134,7 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 ## Cookies / Auth
 
 - Tokens are stored in `httpOnly` cookies. **Never return raw tokens to the client.**
+- Set/clear auth cookies only via `src/lib/auth-cookies.ts` (`setAuthCookies`, `clearAuthCookies`).
 - The refresh token cookie is path-restricted to `/api/auth/refresh` — do not change this.
 - Cookie `maxAge: 0` is the correct way to clear a cookie (do not use `delete`).
 
@@ -91,7 +143,8 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 - Unit tests (Vitest): `src/**/__tests__/*.test.ts`. Run with `npm run test:unit`.
 - E2E tests (Playwright): `e2e/*.spec.ts`. Run with `npm run test:e2e`.
 - Do not place Playwright spec files inside `src/` — Vitest will try to run them and fail.
-- Server-only code (proxy.ts, verify-session.ts, Route Handlers, api-client.ts) is excluded from Vitest coverage — these are covered by Playwright.
+- `server-only` is aliased to a stub in `vitest.config.ts`, so server helpers can be unit-tested with mocks (see `authorize.test.ts`, `backend-fetch.test.ts`).
+- `proxy.ts`, `verify-session.ts`, Route Handlers, and `api-client.ts` are excluded from Vitest coverage — they are covered by the Playwright smoke suite.
 
 ### E2E strategy (hybrid)
 

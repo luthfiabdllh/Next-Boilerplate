@@ -1,4 +1,5 @@
 "use client";
+// ⚠️ MOCK — hard-coded demo data. Replace with a TanStack Query hook per project.
 
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
 import { ArrowRight } from "lucide-react";

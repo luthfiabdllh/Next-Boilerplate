@@ -1,3 +1,4 @@
+// ⚠️ MOCK — hard-coded demo data. Replace with a TanStack Query hook per project.
 export const revenueChartDemo = [
 	{ date: "2026-01-21", revenue: 10_135 },
 	{ date: "2026-01-22", revenue: 10_415 },
