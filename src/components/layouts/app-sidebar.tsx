@@ -90,6 +90,7 @@ export function AppSidebar({}: AppSidebarProps = {}) {
           title: "Customers",
           path: "/users",
           icon: <Users className="size-4 shrink-0" />,
+          roles: ["admin", "moderator"],
           isActive: isRouteActive("users"),
         },
         {

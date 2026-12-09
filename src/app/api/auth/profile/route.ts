@@ -1,14 +1,12 @@
 import { type NextRequest } from 'next/server';
-import { verifySession } from '@/lib/verify-session';
+import { authorize } from '@/lib/authorize';
 import { updateProfileSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
 
 export async function GET() {
-  const session = await verifySession();
-
-  if (!session) {
-    return apiError('Unauthorized', 401, 401);
-  }
+  const auth = await authorize();
+  if (!auth.ok) return auth.response;
+  const { session } = auth;
 
   return apiSuccess({
     id: session.userId,
@@ -19,11 +17,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  const session = await verifySession();
-
-  if (!session) {
-    return apiError('Unauthorized', 401, 401);
-  }
+  const auth = await authorize();
+  if (!auth.ok) return auth.response;
+  const { session } = auth;
 
   try {
     const body = await request.json();

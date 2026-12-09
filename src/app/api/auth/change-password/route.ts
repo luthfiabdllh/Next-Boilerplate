@@ -1,14 +1,11 @@
 import { type NextRequest } from 'next/server';
-import { verifySession } from '@/lib/verify-session';
+import { authorize } from '@/lib/authorize';
 import { changePasswordSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
 
 export async function POST(request: NextRequest) {
-  const session = await verifySession();
-
-  if (!session) {
-    return apiError('Unauthorized', 401, 401);
-  }
+  const auth = await authorize();
+  if (!auth.ok) return auth.response;
 
   try {
     const body = await request.json();

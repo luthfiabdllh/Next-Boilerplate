@@ -1,5 +1,5 @@
 import { type NextRequest } from 'next/server';
-import { verifySession } from '@/lib/verify-session';
+import { authorize } from '@/lib/authorize';
 import { updateUserSchema } from '@/features/users/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
 import { mockUsersDatabase } from '../data';
@@ -9,8 +9,8 @@ interface RouteProps {
 }
 
 export async function GET(_request: NextRequest, { params }: RouteProps) {
-  const session = await verifySession();
-  if (!session) return apiError('Unauthorized', 401, 401);
+  const auth = await authorize('users:read');
+  if (!auth.ok) return auth.response;
 
   const { id } = await params;
   const user = mockUsersDatabase.find((u) => u.id === id);
@@ -23,8 +23,8 @@ export async function GET(_request: NextRequest, { params }: RouteProps) {
 }
 
 export async function PATCH(request: NextRequest, { params }: RouteProps) {
-  const session = await verifySession();
-  if (!session) return apiError('Unauthorized', 401, 401);
+  const auth = await authorize('users:update');
+  if (!auth.ok) return auth.response;
 
   const { id } = await params;
   const index = mockUsersDatabase.findIndex((u) => u.id === id);
@@ -58,8 +58,8 @@ export async function PATCH(request: NextRequest, { params }: RouteProps) {
 }
 
 export async function DELETE(_request: NextRequest, { params }: RouteProps) {
-  const session = await verifySession();
-  if (!session) return apiError('Unauthorized', 401, 401);
+  const auth = await authorize('users:delete');
+  if (!auth.ok) return auth.response;
 
   const { id } = await params;
   const index = mockUsersDatabase.findIndex((u) => u.id === id);

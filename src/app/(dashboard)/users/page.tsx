@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { verifySession } from '@/lib/verify-session';
 import { UserTable } from '@/features/users/components/user-table';
-import { hasAnyRole, type Role } from '@/lib/rbac';
+import { hasPermission } from '@/lib/rbac';
 import { ShieldAlert } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -12,8 +12,7 @@ export const metadata: Metadata = {
 export default async function UsersPage() {
   const session = await verifySession();
 
-  const userRole = (session?.role as Role) ?? 'user';
-  const isAuthorized = hasAnyRole(userRole, ['admin', 'moderator']);
+  const isAuthorized = hasPermission(session?.role, 'users:read');
 
   if (!isAuthorized) {
     return (

@@ -107,6 +107,13 @@ test.describe('Authentication Flow', () => {
   });
 });
 
+test.describe('API Authorization', () => {
+  test('rejects unauthenticated API calls with 401', async ({ request }) => {
+    const res = await request.get(`${BASE_URL}/api/users`);
+    expect(res.status()).toBe(401);
+  });
+});
+
 test.describe('Root Routing', () => {
   test('root / redirects to /dashboard', async ({ page }) => {
     await page.goto(`${BASE_URL}/`);

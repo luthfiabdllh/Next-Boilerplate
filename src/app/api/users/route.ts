@@ -1,14 +1,12 @@
 import { type NextRequest } from 'next/server';
-import { verifySession } from '@/lib/verify-session';
+import { authorize } from '@/lib/authorize';
 import { createUserSchema, userFilterSchema } from '@/features/users/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
 import { mockUsersDatabase } from './data';
 
 export async function GET(request: NextRequest) {
-  const session = await verifySession();
-  if (!session) {
-    return apiError('Unauthorized', 401, 401);
-  }
+  const auth = await authorize('users:read');
+  if (!auth.ok) return auth.response;
 
   const { searchParams } = new URL(request.url);
   const parsed = userFilterSchema.safeParse({
@@ -77,10 +75,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await verifySession();
-  if (!session) {
-    return apiError('Unauthorized', 401, 401);
-  }
+  const auth = await authorize('users:create');
+  if (!auth.ok) return auth.response;
 
   try {
     const body = await request.json();
