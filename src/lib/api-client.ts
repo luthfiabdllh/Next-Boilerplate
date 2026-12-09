@@ -70,6 +70,8 @@ apiClient.interceptors.response.use(
         // Refresh failed — redirect to login
         if (typeof window !== 'undefined') {
           const next = encodeURIComponent(window.location.pathname + window.location.search);
+          // Outside React (no router available) — full reload also resets client caches
+          // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = `/login?next=${next}`;
         }
         return Promise.reject(error);

@@ -112,6 +112,9 @@ export const useLogout = () => {
       queryClient.removeQueries({ queryKey: authKeys.all });
       toast.success('You have been signed out.');
 
+      // Full reload on purpose: wipes every in-memory cache (all query data,
+      // module state) so nothing from this session survives into the next one.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = '/login';
     },
     onError: () => {
