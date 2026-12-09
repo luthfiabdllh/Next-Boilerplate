@@ -49,9 +49,8 @@ export function NavUser({
     .toUpperCase()
     .slice(0, 2);
 
-  const avatarSrc =
-    userAvatar ||
-    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=96&h=96&fit=crop&crop=face";
+  // No avatar → AvatarFallback renders the initials
+  const avatarSrc = userAvatar || undefined;
 
   return (
     <DropdownMenu>
