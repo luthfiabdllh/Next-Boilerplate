@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { BrandMark } from '@/components/shared/brand-mark';
 
 export const metadata: Metadata = {
   title: 'Sign Up',
@@ -19,9 +20,7 @@ export default function RegisterPage() {
       <div className="w-full max-w-md space-y-6">
         {/* Brand */}
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-xl">
-            N
-          </div>
+          <BrandMark className="mx-auto mb-4 size-12 rounded-xl" />
           <h1 className="text-3xl font-bold tracking-tight">
             Create an account
           </h1>

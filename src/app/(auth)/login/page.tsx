@@ -9,6 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { BrandMark } from '@/components/shared/brand-mark';
+import { siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Sign In',
@@ -27,14 +29,12 @@ export default async function LoginPage({
       <div className="w-full max-w-md space-y-6">
         {/* Logo / Brand */}
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-xl">
-            N
-          </div>
+          <BrandMark className="mx-auto mb-4 size-12 rounded-xl" />
           <h1 className="text-3xl font-bold tracking-tight">
             Welcome back
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Enter your credentials to access your account
+            Sign in to {siteConfig.name}
           </p>
         </div>
 

@@ -9,6 +9,7 @@ A production-ready, enterprise-grade Next.js 16 starter template with a complete
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
+- [Starting a New Project](#starting-a-new-project)
 - [Environment Variables](#environment-variables)
 - [Architecture](#architecture)
   - [Two-Layer Auth Security](#two-layer-auth-security)
@@ -74,12 +75,15 @@ src/
 │       └── users/
 │           ├── route.ts                 # BFF: search, filter, paginate, create
 │           └── [id]/route.ts            # BFF: get, patch, delete user
+├── config/
+│   └── site.ts                   # App name + description (branding source of truth)
 ├── components/
 │   ├── ui/                       # shadcn/ui primitives (dialog, sheet, table, select, chart, item, etc.)
 │   ├── shared/                   # Reusable cross-feature utilities
 │   │   ├── confirm-dialog.tsx    # Generic destructive/action confirmation
 │   │   ├── delta.tsx             # Numeric delta trend indicator (+/- with badges)
 │   │   ├── role-guard.tsx        # <Can> and <RoleGuard> authorization components
+│   │   ├── brand-mark.tsx        # App logo mark (sidebar + auth pages)
 │   │   └── theme-customizer.tsx  # TweakCN theme customizer & CSS exporter
 │   ├── layouts/                  # App shell components (@efferd/dashboard-4)
 │   │   ├── nav-config.ts         # Sidebar nav item/group types (items live in app-sidebar.tsx)
@@ -185,6 +189,21 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) — it redirects to `/dashboard`, then to `/login` if unauthenticated.
 
 > **No backend yet?** Set `AUTH_BYPASS=true` in `.env.local` to skip login and browse the dashboard as a fake admin user. It only works with `npm run dev` (`NODE_ENV=development`).
+
+---
+
+## Starting a New Project
+
+After cloning the template:
+
+- [ ] **Branding** — set `name` and `description` in `src/config/site.ts`, replace the logo in `src/components/shared/brand-mark.tsx` and the favicon `src/app/icon.svg`, rename `name` in `package.json`
+- [ ] **Environment** — `cp .env.example .env.local`, point `BACKEND_API_URL` at your backend and use its `JWT_SECRET`
+- [ ] **Backend contract** — check your backend matches the endpoint table in `AGENTS.md` (or adjust the paths in `src/app/api/auth/*`)
+- [ ] **Roles & permissions** — adjust `ROLES` / `PERMISSIONS` / `ROLE_PERMISSIONS` in `src/lib/rbac.ts`
+- [ ] **Navigation** — replace the placeholder items in `navGroups` (`src/components/layouts/app-sidebar.tsx`)
+- [ ] **Mock code** — replace or delete everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`)
+- [ ] **CSP** — add any third-party origins (analytics, CDN, error tracking) in `next.config.ts`
+- [ ] **CI** — update `ALLOWED_ORIGINS` / URLs in `.github/workflows/ci.yml` if needed
 
 ---
 

@@ -32,6 +32,8 @@ import {
 } from "@/components/ui/tooltip";
 import { NavGroup } from "@/components/layouts/nav-group";
 import { LatestChange } from "@/components/layouts/latest-change";
+import { BrandMark } from "@/components/shared/brand-mark";
+import { siteConfig } from "@/config/site";
 import type { SidebarNavGroup } from "@/components/layouts/nav-config";
 
 interface AppSidebarProps {
@@ -120,7 +122,7 @@ export function AppSidebar({}: AppSidebarProps = {}) {
 
   return (
     <Sidebar collapsible="icon" variant="floating">
-      {/* Brand Header: Efferd */}
+      {/* Brand Header — name from src/config/site.ts */}
       <SidebarHeader className="h-14 justify-center px-2 transition-all duration-300 ease-in-out">
         <SidebarMenuButton
           size="lg"
@@ -131,16 +133,9 @@ export function AppSidebar({}: AppSidebarProps = {}) {
             href="/dashboard"
             className="flex items-center justify-start gap-2.5 group-data-[collapsible=icon]:gap-0 transition-all duration-300 ease-in-out"
           >
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-foreground text-background transition-transform duration-300 ease-in-out hover:scale-105">
-              <div className="grid grid-cols-2 gap-0.5">
-                <span className="size-1.5 rounded-[1px] bg-background" />
-                <span className="size-1.5 rounded-[1px] bg-background" />
-                <span className="size-1.5 rounded-[1px] bg-background" />
-                <span className="size-1.5 rounded-[1px] bg-background" />
-              </div>
-            </div>
+            <BrandMark className="size-8 rounded-md transition-transform duration-300 ease-in-out hover:scale-105" />
             <span className="font-semibold text-sm tracking-tight text-foreground transition-all duration-300 ease-in-out overflow-hidden whitespace-nowrap group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0 max-w-28 opacity-100">
-              Efferd
+              {siteConfig.name}
             </span>
           </Link>
         </SidebarMenuButton>

@@ -41,7 +41,7 @@ npm run typecheck && npm run lint && npm run test:unit
 
 ### Mock / demo code
 
-Everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`) is demo data to replace per project: users Route Handlers + `data.ts`, dashboard widgets in `src/components/dashboard/`. Placeholder sidebar items (Orders, Products, ...) point to `/dashboard`. Branding lives in `src/app/layout.tsx` (metadata), the login page logo, and the sidebar brand ("Efferd").
+Everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`) is demo data to replace per project: users Route Handlers + `data.ts`, dashboard widgets in `src/components/dashboard/`. Placeholder sidebar items (Orders, Products, ...) point to `/dashboard`. Branding: app name/description in `src/config/site.ts`, logo in `src/components/shared/brand-mark.tsx`, favicon in `src/app/icon.svg` — never hard-code the app name elsewhere.
 
 ### Backend contract
 

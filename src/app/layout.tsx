@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { Toaster } from '@/components/ui/sonner';
 import { QueryProvider } from '@/providers/query-provider';
 import { ThemeProvider } from '@/providers/theme-provider';
+import { siteConfig } from '@/config/site';
 import './globals.css';
 
 const geistSans = Geist({
@@ -17,11 +18,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Enterprise Next.js Template',
-    template: '%s | Enterprise Next.js Template',
+    default: siteConfig.name,
+    template: `%s | ${siteConfig.name}`,
   },
-  description:
-    'A scalable, modular, enterprise-grade Next.js 16 template with TypeScript, TanStack Query, Zustand, and more.',
+  description: siteConfig.description,
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
   ),
