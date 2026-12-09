@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Type-check <Link href> and router.push() against real routes
   typedRoutes: true,
+  // Automatic memoization — avoid hand-written useMemo/useCallback for perf
+  reactCompiler: true,
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
