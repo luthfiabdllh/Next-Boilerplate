@@ -116,6 +116,7 @@ src/
 │   ├── authorize.ts              # authorize(permission) guard for Route Handlers (server-only)
 │   ├── auth-cookies.ts           # set/clear auth cookies (server-only)
 │   ├── auth-bypass.ts            # Dev-only AUTH_BYPASS flag + fake admin user
+│   ├── safe-redirect.ts          # Validates ?next= targets after login
 │   ├── formater.ts               # Number, currency, and chart date formatters
 │   ├── get-query-client.ts       # Singleton QueryClient (React cache)
 │   ├── rbac.ts                   # Role & Permission definitions + matrix

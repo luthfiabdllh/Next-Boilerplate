@@ -137,6 +137,12 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 - Set/clear auth cookies only via `src/lib/auth-cookies.ts` (`setAuthCookies`, `clearAuthCookies`).
 - The refresh token cookie is path-restricted to `/api/auth/refresh` — do not change this.
 - Cookie `maxAge: 0` is the correct way to clear a cookie (do not use `delete`).
+- Post-login redirects use `?next=`; always pass it through `safeRedirectPath()` (`src/lib/safe-redirect.ts`) — never redirect to a raw query value.
+
+## Security Headers
+
+- CSP and other security headers are set in `next.config.ts` (baseline CSP, no nonces).
+- When adding a third-party script, image host, font, or API origin (analytics, CDN, Sentry, ...), add it to the matching CSP directive (`script-src`, `img-src`, `connect-src`, ...) — otherwise the browser blocks it silently. Prefer self-hosting assets.
 
 ## Testing
 
