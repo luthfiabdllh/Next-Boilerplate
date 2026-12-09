@@ -16,6 +16,8 @@ export const env = createEnv({
     REFRESH_TOKEN_TTL: z.coerce.number().positive().default(604800),
     // "Remember this device" cookie (seconds) — keep in line with the backend's MFA_TRUSTED_DEVICE_DAYS
     TRUSTED_DEVICE_TTL: z.coerce.number().positive().default(2592000),
+    // Proxies in front of Next that append to X-Forwarded-For (see src/lib/client-ip.ts)
+    TRUSTED_PROXY_COUNT: z.coerce.number().int().min(1).default(1),
     ALLOWED_ORIGINS: z.string().min(1),
     // Dev-only: skip auth and log in as a fake admin (ignored outside development)
     AUTH_BYPASS: z.stringbool().default(false),
@@ -43,6 +45,7 @@ export const env = createEnv({
     ACCESS_TOKEN_TTL: process.env.ACCESS_TOKEN_TTL,
     REFRESH_TOKEN_TTL: process.env.REFRESH_TOKEN_TTL,
     TRUSTED_DEVICE_TTL: process.env.TRUSTED_DEVICE_TTL,
+    TRUSTED_PROXY_COUNT: process.env.TRUSTED_PROXY_COUNT,
     ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,
     AUTH_BYPASS: process.env.AUTH_BYPASS,
     NODE_ENV: process.env.NODE_ENV,

@@ -57,6 +57,7 @@ The BFF is built for **`nest-boilerplate`** (`BACKEND_API_URL=http://localhost:4
 - Every backend response is an envelope `{ success, data, error: { code, message, details?, requestId }, meta? }`. Read it with `readBackendData()` / `forwardBackendResponse()` (`src/lib/backend-fetch.ts`) — never `res.json()` directly.
 - `error.code` is a stable string (`AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED` 423, `AUTH_EMAIL_NOT_VERIFIED` 403, `AUTH_MFA_CODE_INVALID`, `CONCURRENCY_CONFLICT` 409, `VERSION_REQUIRED` 428, `VALIDATION_FAILED` 422, ...). The BFF passes it through; client code branches with `apiErrorCode()`.
 - Updates send the entity's `version` (optimistic locking): missing → 428, stale → 409 `CONCURRENCY_CONFLICT` (reload and retry).
+- `backendFetch()` forwards the browser's IP as `X-Forwarded-For` (`src/lib/client-ip.ts`, `TRUSTED_PROXY_COUNT`); the backend must trust the BFF's address (`TRUST_PROXY`), otherwise all users share one rate-limit budget.
 - Lists: offset meta `{ page, limit, total, totalPages }`; the audit log uses cursor meta `{ limit, nextCursor }`.
 - Response types: `npm run api:types` regenerates `src/types/backend-api.ts` from the backend OpenAPI (`/docs-json` or an exported `openapi.json`).
 

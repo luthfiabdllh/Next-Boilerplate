@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const cookieValue = vi.fn<() => string | undefined>();
+const forwardedFor = vi.fn<() => string | undefined>();
 vi.mock('next/headers', () => ({
   cookies: async () => ({
     get: () => {
@@ -8,8 +9,11 @@ vi.mock('next/headers', () => ({
       return value ? { value } : undefined;
     },
   }),
+  headers: async () => new Headers(forwardedFor() ? { 'x-forwarded-for': forwardedFor()! } : {}),
 }));
-vi.mock('@/env', () => ({ env: { BACKEND_API_URL: 'https://backend.test' } }));
+vi.mock('@/env', () => ({
+  env: { BACKEND_API_URL: 'https://backend.test', TRUSTED_PROXY_COUNT: 1 },
+}));
 
 const {
   backendFetch,
@@ -24,6 +28,7 @@ const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
   cookieValue.mockReset();
+  forwardedFor.mockReset();
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(new Response('{}'));
   vi.stubGlobal('fetch', fetchMock);
@@ -73,6 +78,20 @@ describe('backendFetch', () => {
     expect(init.method).toBe('POST');
     expect(init.body).toBe('{"name":"A"}');
     expect(headers['Content-Type']).toBe('application/json');
+  });
+
+  it("forwards the browser's IP (the entry from our proxy) to the backend", async () => {
+    forwardedFor.mockReturnValue('6.6.6.6, 203.0.113.7');
+
+    await backendFetch('/auth/login', { method: 'POST', json: {}, token: null });
+
+    expect(lastCall().headers['X-Forwarded-For']).toBe('203.0.113.7');
+  });
+
+  it('sends no X-Forwarded-For when the request has none', async () => {
+    await backendFetch('/users');
+
+    expect(lastCall().headers['X-Forwarded-For']).toBeUndefined();
   });
 
   it('sends no JSON content type without a body (Fastify rejects empty JSON)', async () => {

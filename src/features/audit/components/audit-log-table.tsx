@@ -37,8 +37,16 @@ export function AuditLogTable() {
   const [filter, setFilter] = React.useState<AuditLogFilter>({});
   const [filterError, setFilterError] = React.useState<string | null>(null);
 
-  const { data, isLoading, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useAuditLogs(filter);
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+  } = useAuditLogs(filter);
   const logs = data?.pages.flatMap((page) => page.items) ?? [];
 
   const apply = (event: React.FormEvent) => {
@@ -50,7 +58,9 @@ export function AuditLogTable() {
       return;
     }
     setFilterError(null);
-    setFilter(parsed.data);
+    // Same filter again: reload, so new entries show up
+    if (JSON.stringify(parsed.data) === JSON.stringify(filter)) void refetch();
+    else setFilter(parsed.data);
   };
 
   return (

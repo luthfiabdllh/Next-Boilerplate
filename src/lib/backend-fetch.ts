@@ -1,7 +1,8 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers as requestHeaders } from 'next/headers';
 import { env } from '@/env';
 import { apiError, apiSuccess, type ApiMeta } from '@/lib/api-response';
+import { clientIpFromForwardedFor } from '@/lib/client-ip';
 
 const DEFAULT_TIMEOUT_MS = 9000;
 
@@ -30,8 +31,9 @@ export class BackendTimeoutError extends Error {
  * Server-side fetch to the real backend (`BACKEND_API_URL`).
  *
  * The ONLY way Route Handlers and server fetchers should call the backend:
- * adds the Bearer token from the httpOnly cookie, JSON headers, a timeout,
- * and disables caching. Never use Axios on the server.
+ * adds the Bearer token from the httpOnly cookie, the browser's IP
+ * (`X-Forwarded-For`, so the backend rate-limits and audits per user), JSON
+ * headers, a timeout, and disables caching. Never use Axios on the server.
  *
  * @example
  * ```ts
@@ -49,6 +51,10 @@ export async function backendFetch(
   { json, token, headers, timeoutMs = DEFAULT_TIMEOUT_MS, ...init }: BackendFetchOptions = {},
 ): Promise<Response> {
   const bearer = token === undefined ? (await cookies()).get('access_token')?.value : token;
+  const clientIp = clientIpFromForwardedFor(
+    (await requestHeaders()).get('x-forwarded-for'),
+    env.TRUSTED_PROXY_COUNT,
+  );
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -61,6 +67,7 @@ export async function backendFetch(
         // Only with a body: Fastify rejects an empty JSON body (400)
         ...(json === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+        ...(clientIp ? { 'X-Forwarded-For': clientIp } : {}),
         ...headers,
       },
       body: json === undefined ? undefined : JSON.stringify(json),

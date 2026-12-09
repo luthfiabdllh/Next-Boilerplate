@@ -214,19 +214,20 @@ After cloning the template:
 
 ## Environment Variables
 
-| Variable                      | Side   | Description                                                                                  |
-| ----------------------------- | ------ | -------------------------------------------------------------------------------------------- |
-| `BACKEND_API_URL`             | Server | Backend base URL incl. version (e.g. `http://localhost:4000/v1`)                             |
-| `JWT_SECRET`                  | Server | HS256 secret to verify JWT signatures (min 32 chars). Required unless `JWT_JWKS_URL` is set  |
-| `JWT_JWKS_URL`                | Server | JWKS endpoint for RS256/ES256/EdDSA tokens (preferred; takes precedence over `JWT_SECRET`)   |
-| `JWT_ISSUER` / `JWT_AUDIENCE` | Server | Optional — reject tokens with a different `iss` / `aud`                                      |
-| `ACCESS_TOKEN_TTL`            | Server | Access token lifetime in seconds (default: `900`)                                            |
-| `REFRESH_TOKEN_TTL`           | Server | Refresh token lifetime in seconds (default: `604800`)                                        |
-| `TRUSTED_DEVICE_TTL`          | Server | "Don't ask for 2FA on this device" cookie lifetime in seconds (default: `2592000`, 30 days)  |
-| `ALLOWED_ORIGINS`             | Server | Comma-separated list of allowed CORS origins                                                 |
-| `AUTH_BYPASS`                 | Server | Dev only: `true` skips login and acts as a fake admin. Ignored unless `NODE_ENV=development` |
-| `NEXT_PUBLIC_APP_URL`         | Client | Public-facing app URL                                                                        |
-| `NEXT_PUBLIC_API_URL`         | Client | Public-facing BFF API URL (usually `<APP_URL>/api`)                                          |
+| Variable                      | Side   | Description                                                                                                                                          |
+| ----------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BACKEND_API_URL`             | Server | Backend base URL incl. version (e.g. `http://localhost:4000/v1`)                                                                                     |
+| `JWT_SECRET`                  | Server | HS256 secret to verify JWT signatures (min 32 chars). Required unless `JWT_JWKS_URL` is set                                                          |
+| `JWT_JWKS_URL`                | Server | JWKS endpoint for RS256/ES256/EdDSA tokens (preferred; takes precedence over `JWT_SECRET`)                                                           |
+| `JWT_ISSUER` / `JWT_AUDIENCE` | Server | Optional — reject tokens with a different `iss` / `aud`                                                                                              |
+| `ACCESS_TOKEN_TTL`            | Server | Access token lifetime in seconds (default: `900`)                                                                                                    |
+| `REFRESH_TOKEN_TTL`           | Server | Refresh token lifetime in seconds (default: `604800`)                                                                                                |
+| `TRUSTED_DEVICE_TTL`          | Server | "Don't ask for 2FA on this device" cookie lifetime in seconds (default: `2592000`, 30 days)                                                          |
+| `TRUSTED_PROXY_COUNT`         | Server | Proxies in front of Next that append to `X-Forwarded-For` (default `1`). The browser's IP is forwarded to the backend for rate limits and audit logs |
+| `ALLOWED_ORIGINS`             | Server | Comma-separated list of allowed CORS origins                                                                                                         |
+| `AUTH_BYPASS`                 | Server | Dev only: `true` skips login and acts as a fake admin. Ignored unless `NODE_ENV=development`                                                         |
+| `NEXT_PUBLIC_APP_URL`         | Client | Public-facing app URL                                                                                                                                |
+| `NEXT_PUBLIC_API_URL`         | Client | Public-facing BFF API URL (usually `<APP_URL>/api`)                                                                                                  |
 
 All variables are validated at startup via **T3 Env** (`src/env.ts`). The app will throw a descriptive error at boot if any are missing or malformed.
 
