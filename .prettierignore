@@ -1,0 +1,11 @@
+# shadcn/ui primitives are kept as generated (upstream-diffable)
+src/components/ui/
+
+# Generated / vendored
+.next/
+coverage/
+playwright-report/
+test-results/
+node_modules/
+package-lock.json
+next-env.d.ts

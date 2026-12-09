@@ -1,10 +1,5 @@
 {
-  "*.{ts,tsx}": [
-    "eslint --fix",
-    "bash -c 'tsc --noEmit'"
-  ],
-  "*.{js,mjs,cjs}": [
-    "eslint --fix"
-  ],
-  "*.{json,md,mdx,css}": []
+  "*.{ts,tsx}": ["eslint --fix", "prettier --write", "bash -c 'tsc --noEmit'"],
+  "*.{js,mjs,cjs}": ["eslint --fix", "prettier --write"],
+  "*.{json,md,mdx,css,yml,yaml}": ["prettier --write"]
 }
