@@ -36,7 +36,7 @@ const REFUNDED_SHARE_OF_ORDERS_PCT = 2.6;
 const chartConfig = {
   returnRate: {
     label: 'Return %',
-    color: '#f4f4f5',
+    color: 'hsl(var(--chart-1))',
   },
 } satisfies ChartConfig;
 
@@ -80,7 +80,7 @@ export function RefundReturnRateChart() {
             <Line
               dataKey="returnRate"
               dot={false}
-              stroke="#f4f4f5"
+              stroke="var(--color-returnRate)"
               strokeWidth={2}
               type="monotone"
             />

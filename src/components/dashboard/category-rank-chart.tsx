@@ -1,8 +1,7 @@
 'use client';
 // ⚠️ MOCK — hard-coded demo data. Replace with a TanStack Query hook per project.
 
-import React from 'react';
-import { LabelList, Pie, PieChart } from 'recharts';
+import { Pie, PieChart, type PieLabelRenderProps } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   type ChartConfig,
@@ -10,20 +9,12 @@ import {
   ChartLegend,
   ChartLegendContent,
 } from '@/components/ui/chart';
+import { cn } from '@/lib/utils';
 
 export type CategoryMixDatum = {
   category: string;
   share: number;
 };
-
-// Monochromatic palette exactly matching Gambar 2
-const SLICE_COLORS = [
-  '#ffffff', // Apparel
-  '#d4d4d8', // Accessories
-  '#71717a', // Footwear
-  '#3f3f46', // Home & living
-  '#27272a', // Others
-] as const;
 
 const data: readonly CategoryMixDatum[] = [
   { category: 'Apparel', share: 22 },
@@ -33,25 +24,59 @@ const data: readonly CategoryMixDatum[] = [
   { category: 'Footwear', share: 18 },
 ];
 
+/**
+ * Slice i uses --chart-(i+1): a monochrome ramp from most to least prominent,
+ * inverted between light and dark mode (see globals.css). The same color feeds
+ * both the slice and its legend entry.
+ */
+const sliceColor = (index: number) => `hsl(var(--chart-${(index % 5) + 1}))`;
+
+const chartConfig: ChartConfig = {
+  share: { label: 'Share' },
+  ...Object.fromEntries(
+    data.map((item, index) => [`s${index}`, { label: item.category, color: sliceColor(index) }]),
+  ),
+};
+
+const pieData = data.map((item, index) => ({
+  key: `s${index}`,
+  share: item.share,
+  fill: sliceColor(index),
+}));
+
+const RADIAN = Math.PI / 180;
+
+/**
+ * Percentage centered in the slice. The first three (most prominent) slices
+ * get background-colored text, the lighter-contrast ones foreground text, so
+ * labels stay readable in both themes.
+ */
+function SliceLabel({
+  cx,
+  cy,
+  midAngle,
+  innerRadius,
+  outerRadius,
+  value,
+  index,
+}: PieLabelRenderProps) {
+  const radius = Number(innerRadius) + (Number(outerRadius) - Number(innerRadius)) / 2;
+  const angle = -Number(midAngle) * RADIAN;
+
+  return (
+    <text
+      x={Number(cx) + radius * Math.cos(angle)}
+      y={Number(cy) + radius * Math.sin(angle)}
+      textAnchor="middle"
+      dominantBaseline="central"
+      className={cn('text-xs font-bold', index < 3 ? 'fill-background' : 'fill-foreground')}
+    >
+      {value}%
+    </text>
+  );
+}
+
 export function CategoryRankChart() {
-  const chartConfig: ChartConfig = {
-    share: {
-      label: 'Share',
-    },
-    s0: { label: 'Apparel', color: SLICE_COLORS[0] },
-    s1: { label: 'Accessories', color: SLICE_COLORS[1] },
-    s2: { label: 'Others', color: SLICE_COLORS[4] },
-    s3: { label: 'Home & living', color: SLICE_COLORS[3] },
-    s4: { label: 'Footwear', color: SLICE_COLORS[2] },
-  };
-
-  const pieData = data.map((item, index) => ({
-    key: `s${index}`,
-    category: item.category,
-    share: item.share,
-    fill: SLICE_COLORS[index % SLICE_COLORS.length],
-  }));
-
   return (
     <Card className="flex flex-col justify-between border-border/70 bg-card shadow-xs">
       <CardHeader className="pb-1">
@@ -68,18 +93,11 @@ export function CategoryRankChart() {
               innerRadius={52}
               nameKey="key"
               outerRadius="82%"
-              stroke="var(--card)"
+              stroke="hsl(var(--card))"
               strokeWidth={3}
-            >
-              <LabelList
-                className="fill-zinc-950 text-xs font-bold"
-                dataKey="share"
-                fill="currentColor"
-                formatter={(val) => `${val}%`}
-                position="inside"
-                stroke="none"
-              />
-            </Pie>
+              label={SliceLabel}
+              labelLine={false}
+            />
             <ChartLegend
               content={
                 <ChartLegendContent

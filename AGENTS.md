@@ -141,7 +141,9 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 ## Dashboard & Analytics
 
 - Widgets live in `src/components/dashboard/` and are composed inside `dashboard.tsx`.
-- Analytics charts (Recharts) follow a monochromatic palette (`#ffffff`, `#d4d4d8`, `#71717a`, `#3f3f46`, `#27272a`) on dark cards.
+- Analytics charts (Recharts) use the monochrome theme ramp `hsl(var(--chart-1))` … `hsl(var(--chart-5))` (most → least prominent; inverted between light and dark in `globals.css`). Never hard-code hex colors — charts must work in both themes.
+- Reference the raw `--chart-N` variables, not `--color-chart-N`: with `@theme inline`, Tailwind only emits `--color-*` tokens that a utility class uses.
+- Put series colors in `ChartConfig` and read them back as `var(--color-<key>)` (set by `ChartContainer`), so the line/area/slice and its legend/tooltip share one source.
 - Formatters for currency, percentages, and dates live in `src/lib/formater.ts` with unit tests.
 
 ## Cookies / Auth

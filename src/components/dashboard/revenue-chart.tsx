@@ -40,7 +40,7 @@ type RevenueRow = {
 const chartConfig = {
   revenue: {
     label: 'Revenue',
-    color: '#f4f4f5',
+    color: 'hsl(var(--chart-1))',
   },
 } satisfies ChartConfig;
 
@@ -101,8 +101,8 @@ export function RevenueChart() {
           >
             <defs>
               <linearGradient id={idAreaGradient} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity={0.16} />
-                <stop offset="100%" stopColor="#ffffff" stopOpacity={0.0} />
+                <stop offset="0%" stopColor="var(--color-revenue)" stopOpacity={0.16} />
+                <stop offset="100%" stopColor="var(--color-revenue)" stopOpacity={0.0} />
               </linearGradient>
             </defs>
             <CartesianGrid horizontal={false} strokeDasharray="3 3" className="stroke-muted/20" />
@@ -134,7 +134,7 @@ export function RevenueChart() {
               dataKey="revenue"
               dot={false}
               fill={`url(#${idAreaGradient})`}
-              stroke="#f4f4f5"
+              stroke="var(--color-revenue)"
               strokeWidth={2}
               type="monotone"
             />
