@@ -1,0 +1,4 @@
+# Mechanical reformat commits — skip in git blame:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+# style: format codebase with Prettier
+8ae6564686effa0d91294127ba79788f6e973bfb
