@@ -18,9 +18,13 @@ export function VerifyEmailStatus({ token }: { token: string }) {
   const resend = useResendVerification();
   const [email, setEmail] = React.useState('');
 
+  // Verify once per link: the token is single-use, so a second call (e.g. the
+  // dev StrictMode double effect) would fail and replace the success.
+  const verifiedToken = React.useRef<string | null>(null);
   React.useEffect(() => {
+    if (verifiedToken.current === token) return;
+    verifiedToken.current = token;
     verify.mutate(token);
-    // Verify once per link
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 

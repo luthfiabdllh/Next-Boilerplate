@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { QueryProvider } from '@/providers/query-provider';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { siteConfig } from '@/config/site';
+import { HydrationMarker } from '@/components/shared/hydration-marker';
 import './globals.css';
 
 const geistSans = Geist({
@@ -39,6 +40,8 @@ export default function RootLayout({
             <Toaster richColors position="top-right" />
           </QueryProvider>
         </ThemeProvider>
+        {/* Last, so its effect runs after the whole tree has hydrated */}
+        <HydrationMarker />
       </body>
     </html>
   );

@@ -31,15 +31,16 @@ export function MfaEnrolment({ start, confirm, onEnabled }: MfaEnrolmentProps) {
   const [setup, setSetup] = React.useState<MfaSetup | null>(null);
   const [startError, setStartError] = React.useState<string | null>(null);
 
+  // Start once: every call issues a new secret and replaces the pending one,
+  // so a second call (e.g. the dev StrictMode double effect) would show a QR
+  // code the backend no longer accepts.
+  const started = React.useRef(false);
   React.useEffect(() => {
-    let cancelled = false;
+    if (started.current) return;
+    started.current = true;
     start()
-      .then((result) => !cancelled && setSetup(result))
-      .catch((error: unknown) => !cancelled && setStartError(formatApiError(error)));
-    return () => {
-      cancelled = true;
-    };
-    // Start once per mount: every call issues a new secret.
+      .then(setSetup)
+      .catch((error: unknown) => setStartError(formatApiError(error)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
