@@ -9,14 +9,14 @@ import type { User } from '../types';
  * Fetches the currently authenticated user.
  *
  * Data is pre-populated via RSC prefetch + HydrationBoundary in the dashboard layout.
- * On client, uses the BFF Route Handler `/api/auth/me` (not the backend directly).
+ * On client, uses the BFF Route Handler `/api/auth/profile` (not the backend directly).
  */
 export const useCurrentUser = () => {
   return useQuery({
     queryKey: authKeys.currentUser(),
     queryFn: async (): Promise<User | null> => {
       try {
-        const { data } = await apiClient.get<{ data: User }>('/auth/me');
+        const { data } = await apiClient.get<{ data: User }>('/auth/profile');
         return data.data;
       } catch {
         return null;
