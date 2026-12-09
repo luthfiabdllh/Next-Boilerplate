@@ -23,8 +23,10 @@ This is an enterprise Next.js 16 template. The following decisions are **final a
 Run before reporting any task as finished:
 
 ```bash
-npm run typecheck && npm run lint && npm run test:unit
+npm run typecheck && npm run lint && npm run format:check && npm run test:unit
 ```
+
+(`typecheck` runs `next typegen` first, so route types are validated too. Fix formatting with `npm run format`.)
 
 - Also run `npx playwright test --project=chromium` when touching `proxy.ts`, `verify-session.ts`, `authorize.ts`, `auth-cookies.ts`, `src/app/api/auth/*`, the login page, or `(dashboard)/layout.tsx` (first time: `npx playwright install chromium`).
 - Also run `npm run build` when changing `next.config.ts`, `src/env.ts`, or route structure.
@@ -84,7 +86,12 @@ Violating this separation causes logout loops or security gaps.
 
 - All source code is under `src/`. Do **not** create files at the root `app/` level.
 - Feature domains go in `src/features/<domain>/` (see "Adding a feature domain" above).
-- shadcn/ui components live in `src/components/ui/` — **do not modify them directly**; override via className props.
+- shadcn/ui components live in `src/components/ui/` — **do not modify them directly**; override via className props. Add new ones with `npx shadcn@latest add <name>` (the CLI is intentionally not a dependency). They are excluded from Prettier to stay as generated.
+
+## React & Routing
+
+- **React Compiler is on** (`reactCompiler: true`): do not add `useMemo` / `useCallback` / `React.memo` for performance — the compiler memoizes automatically. Use them only when referential identity is semantically required.
+- **Typed routes are on** (`typedRoutes: true`): `<Link href>` and `router.push()` are checked against real routes. Type route-holding values as `Route` (`import type { Route } from 'next'`). Cast with `as Route` only after runtime validation (e.g. `safeRedirectPath()`).
 
 ## API Client Rules
 
@@ -145,6 +152,13 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 - Cookie `maxAge: 0` is the correct way to clear a cookie (do not use `delete`).
 - Post-login redirects use `?next=`; always pass it through `safeRedirectPath()` (`src/lib/safe-redirect.ts`) — never redirect to a raw query value.
 
+## Dependencies
+
+- Dependabot opens weekly PRs; CI fails on high/critical vulnerabilities in production dependencies (`npm audit --omit=dev --audit-level=high`).
+- Keep `next`, `react`, `react-dom`, `eslint-config-next` pinned to exact versions and upgrade them together.
+- **Blocked majors** (do not force): ESLint 10 and TypeScript 7 — `eslint-config-next` 16.5 requires `eslint` ≤ 9 plugins and `typescript < 6.1`. `@types/node` follows the Node major in `.nvmrc`.
+- Rate limiting (login, password reset) is **not** done in the BFF — it belongs to the backend or the platform (WAF / edge firewall). Decide per project.
+
 ## Security Headers
 
 - CSP and other security headers are set in `next.config.ts` (baseline CSP, no nonces).
@@ -155,8 +169,8 @@ return <HydrationBoundary state={dehydrate(queryClient)}>{children}</HydrationBo
 - Unit tests (Vitest): `src/**/__tests__/*.test.ts`. Run with `npm run test:unit`.
 - E2E tests (Playwright): `e2e/*.spec.ts`. Run with `npm run test:e2e`.
 - Do not place Playwright spec files inside `src/` — Vitest will try to run them and fail.
-- `server-only` is aliased to a stub in `vitest.config.ts`, so server helpers can be unit-tested with mocks (see `authorize.test.ts`, `backend-fetch.test.ts`).
-- `proxy.ts`, `verify-session.ts`, Route Handlers, and `api-client.ts` are excluded from Vitest coverage — they are covered by the Playwright smoke suite.
+- `server-only` is aliased to a stub in `vitest.config.ts`, so server helpers can be unit-tested with mocks (see `authorize.test.ts`, `backend-fetch.test.ts`, `verify-session.test.ts`). Tests that use Node crypto/`jose` need `// @vitest-environment node` at the top (jsdom's typed arrays come from another realm).
+- `proxy.ts`, Route Handlers, and `api-client.ts` are excluded from Vitest coverage — they are covered by the Playwright smoke suite.
 
 ### E2E strategy (hybrid)
 

@@ -26,8 +26,8 @@ A production-ready, enterprise-grade Next.js 16 starter template with a complete
 
 | Category           | Technology                                                              |
 | ------------------ | ----------------------------------------------------------------------- |
-| **Framework**      | Next.js 16 (App Router, Turbopack)                                      |
-| **Language**       | TypeScript 5 (strict mode)                                              |
+| **Framework**      | Next.js 16 (App Router, Turbopack, React Compiler)                      |
+| **Language**       | TypeScript 6 (strict mode) + typed routes                               |
 | **Styling**        | Tailwind CSS v4 (CSS-first) + shadcn/ui (Nova preset)                   |
 | **Theming**        | `next-themes` (Light, Dark, System) + TweakCN Presets + Live Customizer |
 | **UI Components**  | shadcn/ui + Radix UI + Lucide Icons                                     |
@@ -35,12 +35,13 @@ A production-ready, enterprise-grade Next.js 16 starter template with a complete
 | **UI State**       | Zustand v5                                                              |
 | **Forms**          | React Hook Form + Zod v4                                                |
 | **HTTP Client**    | Axios (with refresh token interceptor)                                  |
-| **Auth**           | httpOnly cookies + `jose` (JWT verification)                            |
+| **Auth**           | httpOnly cookies + `jose` (HS256 secret or JWKS)                        |
 | **Env Validation** | T3 Env (`@t3-oss/env-nextjs`)                                           |
 | **Unit Tests**     | Vitest + Testing Library                                                |
 | **E2E Tests**      | Playwright (Chromium, Firefox, Mobile)                                  |
+| **Formatting**     | Prettier + prettier-plugin-tailwindcss                                  |
 | **Git Hooks**      | Husky + lint-staged                                                     |
-| **CI/CD**          | GitHub Actions (5-step pipeline)                                        |
+| **CI/CD**          | GitHub Actions (5-step pipeline) + Dependabot                           |
 
 ---
 
@@ -203,6 +204,8 @@ After cloning the template:
 - [ ] **Navigation** — replace the placeholder items in `navGroups` (`src/components/layouts/app-sidebar.tsx`)
 - [ ] **Mock code** — replace or delete everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`)
 - [ ] **CSP** — add any third-party origins (analytics, CDN, error tracking) in `next.config.ts`
+- [ ] **JWT mode** — prefer `JWT_JWKS_URL` if the backend exposes a JWKS; set `JWT_ISSUER` / `JWT_AUDIENCE`
+- [ ] **Rate limiting** — make sure login / forgot-password are rate-limited by the backend or platform (WAF)
 - [ ] **CI** — update `ALLOWED_ORIGINS` / URLs in `.github/workflows/ci.yml` if needed
 
 ---
@@ -426,14 +429,16 @@ The E2E repo listens with `on: repository_dispatch: types: [app-deployed]` and s
 The GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `main` and on all pull requests:
 
 ```
-1. Lint          — ESLint across src/
-2. TypeScript    — tsc --noEmit
+1. Lint          — ESLint, Prettier check, npm audit (prod deps, high+)
+2. TypeScript    — next typegen && tsc --noEmit
 3. Unit Tests    — Vitest with coverage
 4. Build         — next build (validates the full app)
 5. E2E Tests     — Playwright on Chromium against the built app
 ```
 
 Each step requires the previous to succeed. Build artifacts are passed from the Build step to the E2E step.
+
+Dependabot (`.github/dependabot.yml`) opens weekly npm update PRs (minor/patch grouped) and monthly GitHub Actions updates.
 
 ---
 
@@ -445,7 +450,9 @@ Each step requires the previous to succeed. Build artifacts are passed from the 
 | `npm run build`           | Build for production                 |
 | `npm run start`           | Start production server              |
 | `npm run lint`            | Run ESLint                           |
-| `npm run typecheck`       | Run TypeScript compiler check        |
+| `npm run format`          | Format all files with Prettier       |
+| `npm run format:check`    | Check formatting (used in CI)        |
+| `npm run typecheck`       | Generate route types + run `tsc`     |
 | `npm run test:unit`       | Run Vitest with coverage             |
 | `npm run test:unit:watch` | Run Vitest in watch mode             |
 | `npm run test:e2e`        | Run Playwright E2E tests             |
