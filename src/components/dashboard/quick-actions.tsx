@@ -1,4 +1,6 @@
 // ⚠️ MOCK — demo shortcuts. Replace with project-specific actions.
+import type { Route } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { PackagePlus, Package, Settings, Download, ChevronRight } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,29 +14,29 @@ import {
   ItemTitle,
 } from '@/components/ui/item';
 
-const actions = [
+const actions: { title: string; description: string; href: Route; icon: ReactNode }[] = [
   {
     title: 'Add product',
     description: 'Create a new SKU.',
-    href: '#',
+    href: '/dashboard',
     icon: <PackagePlus className="size-4 text-foreground" />,
   },
   {
     title: 'Review unfulfilled',
     description: 'Orders waiting to ship.',
-    href: '#',
+    href: '/dashboard',
     icon: <Package className="size-4 text-foreground" />,
   },
   {
     title: 'Store settings',
     description: 'Payments, checkouts...',
-    href: '#',
+    href: '/settings',
     icon: <Settings className="size-4 text-foreground" />,
   },
   {
     title: 'Export sales',
     description: 'CSV for accountings.',
-    href: '#',
+    href: '/dashboard',
     icon: <Download className="size-4 text-foreground" />,
   },
 ];

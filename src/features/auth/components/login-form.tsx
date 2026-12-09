@@ -1,5 +1,6 @@
 'use client';
 
+import type { Route } from 'next';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,7 +21,7 @@ import { cn } from '@/lib/utils';
  */
 interface LoginFormProps {
   /** Where to go after login — already validated by `safeRedirectPath()`. */
-  redirectTo?: string;
+  redirectTo?: Route;
 }
 
 export function LoginForm({ redirectTo = '/dashboard' }: LoginFormProps) {

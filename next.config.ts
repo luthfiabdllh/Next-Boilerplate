@@ -7,7 +7,7 @@ const isDev = process.env.NODE_ENV === 'development';
  *
  * Keeps pages statically renderable. `'unsafe-inline'` scripts are required
  * by Next.js and next-themes without nonces. For a stricter nonce-based CSP,
- * see node_modules/next/dist/docs/01-app/02-guides/content-security-policy.md
+ * see node_modules/next/dist/docs/app/guides/content-security-policy.md
  * (requires dynamic rendering). Add third-party origins (analytics, CDN,
  * Sentry, ...) to the matching directive per project.
  */
@@ -36,6 +36,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Type-check <Link href> and router.push() against real routes
+  typedRoutes: true,
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }];
   },
