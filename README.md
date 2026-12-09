@@ -148,9 +148,12 @@ e2e/
 
 ### 1. Clone and install
 
+Requires Node.js 22+ (pinned in `.nvmrc`; CI reads the same file).
+
 ```bash
 git clone <your-repo-url> my-app
 cd my-app
+nvm use        # optional, picks the version from .nvmrc
 npm install
 ```
 
