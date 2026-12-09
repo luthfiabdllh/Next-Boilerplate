@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { env } from '@/env';
+import { apiSuccess, apiError } from '@/lib/api-response';
+import { backendFetch, backendErrorResponse } from '@/lib/backend-fetch';
+import { clearAuthCookies, getRefreshToken, setAuthCookies } from '@/lib/auth-cookies';
 
 /**
  * POST /api/auth/refresh
@@ -12,71 +12,29 @@ import { env } from '@/env';
  * Note: The race condition guard (shared refreshPromise) lives in api-client.ts.
  */
 export async function POST() {
-  const cookieStore = await cookies();
-  const refreshToken = cookieStore.get('refresh_token')?.value;
+  const refreshToken = await getRefreshToken();
 
   if (!refreshToken) {
-    return NextResponse.json(
-      { success: false, error: { code: 401, message: 'No refresh token' } },
-      { status: 401 }
-    );
+    return apiError('No refresh token', 401, 401);
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 9000);
-
   try {
-    const backendResponse = await fetch(`${env.BACKEND_API_URL}/auth/refresh`, {
+    const res = await backendFetch('/auth/refresh', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${refreshToken}`,
-      },
-      signal: controller.signal,
+      token: refreshToken,
     });
 
-    clearTimeout(timeoutId);
-
-    if (!backendResponse.ok) {
+    if (!res.ok) {
       // Refresh token is expired or revoked — force logout
-      // Clear all cookies
-      cookieStore.set('access_token', '', { maxAge: 0, path: '/' });
-      cookieStore.set('refresh_token', '', {
-        maxAge: 0,
-        path: '/api/auth/refresh',
-      });
-
-      return NextResponse.json(
-        { success: false, error: { code: 401, message: 'Refresh token expired' } },
-        { status: 401 }
-      );
+      await clearAuthCookies();
+      return apiError('Refresh token expired', 401, 401);
     }
 
-    const data = await backendResponse.json();
+    const data = await res.json();
+    await setAuthCookies({ accessToken: data.accessToken });
 
-    // Set new access token cookie
-    cookieStore.set('access_token', data.accessToken, {
-      httpOnly: true,
-      secure: env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: env.ACCESS_TOKEN_TTL,
-    });
-
-    return NextResponse.json({ success: true });
+    return apiSuccess(null);
   } catch (error) {
-    clearTimeout(timeoutId);
-
-    if (error instanceof Error && error.name === 'AbortError') {
-      return NextResponse.json(
-        { success: false, error: { code: 504, message: 'Refresh request timed out' } },
-        { status: 504 }
-      );
-    }
-
-    return NextResponse.json(
-      { success: false, error: { code: 500, message: 'Internal server error' } },
-      { status: 500 }
-    );
+    return backendErrorResponse(error);
   }
 }

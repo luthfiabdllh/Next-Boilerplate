@@ -1,6 +1,7 @@
 import type { UserEntity } from '@/features/users/types';
 
-// Initial seed mock users for template demonstration
+// ⚠️ MOCK — seed data for the template demo. Delete this file once the
+// users routes call the real backend via backendFetch().
 export const mockUsersDatabase: UserEntity[] = [
   {
     id: 'usr_1',

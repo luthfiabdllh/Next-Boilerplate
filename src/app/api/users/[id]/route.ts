@@ -4,6 +4,19 @@ import { updateUserSchema } from '@/features/users/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
 import { mockUsersDatabase } from '../data';
 
+/**
+ * ⚠️ MOCK — in-memory demo data so the template runs without a backend.
+ * Data resets on every server restart. Do NOT copy this storage pattern.
+ *
+ * For a real feature, keep the authorize() guards and replace the mock logic
+ * with backendFetch() (see src/app/api/auth/* for the canonical pattern):
+ *
+ *   const res = await backendFetch(`/users?${searchParams}`);
+ *   if (!res.ok) return backendErrorFromResponse(res);
+ *   const { data, meta } = await res.json();
+ *   return apiSuccess(data, meta);
+ */
+
 interface RouteProps {
   params: Promise<{ id: string }>;
 }

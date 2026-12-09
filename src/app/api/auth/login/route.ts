@@ -1,7 +1,12 @@
-import { type NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
+import { type NextRequest } from 'next/server';
 import { loginSchema } from '@/features/auth/types';
-import { env } from '@/env';
+import { apiSuccess, apiError } from '@/lib/api-response';
+import {
+  backendFetch,
+  backendErrorFromResponse,
+  backendErrorResponse,
+} from '@/lib/backend-fetch';
+import { setAuthCookies } from '@/lib/auth-cookies';
 
 /**
  * POST /api/auth/login
@@ -10,102 +15,40 @@ import { env } from '@/env';
  * then sets httpOnly cookies. The client NEVER receives the tokens directly.
  */
 export async function POST(request: NextRequest) {
-  // ── Parse & validate body ──────────────────────────────────────────────
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json(
-      { success: false, error: { code: 400, message: 'Invalid JSON body' } },
-      { status: 400 }
-    );
+    return apiError('Invalid JSON body', 400, 400);
   }
 
   const parsed = loginSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: 422,
-          message: 'Validation failed',
-          issues: parsed.error.issues,
-        },
-      },
-      { status: 422 }
-    );
+    return apiError('Validation failed', 422, 422, parsed.error.issues);
   }
 
-  // ── Proxy to backend with timeout ─────────────────────────────────────
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 9000);
-
   try {
-    const backendResponse = await fetch(`${env.BACKEND_API_URL}/auth/login`, {
+    const res = await backendFetch('/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(parsed.data),
-      signal: controller.signal,
+      json: parsed.data,
+      token: null,
     });
 
-    clearTimeout(timeoutId);
-
-    if (!backendResponse.ok) {
-      const status = backendResponse.status;
-      if (status === 401) {
-        return NextResponse.json(
-          { success: false, error: { code: 401, message: 'Invalid credentials' } },
-          { status: 401 }
-        );
-      }
-      return NextResponse.json(
-        { success: false, error: { code: 502, message: 'Upstream service error' } },
-        { status: 502 }
-      );
+    if (res.status === 401) {
+      return apiError('Invalid credentials', 401, 401);
     }
+    if (!res.ok) return backendErrorFromResponse(res);
 
-    const data = await backendResponse.json();
+    const data = await res.json();
 
-    // ── Set httpOnly cookies — tokens NEVER returned to client JS ─────
-    const cookieStore = await cookies();
-
-    cookieStore.set('access_token', data.accessToken, {
-      httpOnly: true,
-      secure: env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: env.ACCESS_TOKEN_TTL,
+    // Tokens go into httpOnly cookies — NEVER returned to client JS
+    await setAuthCookies({
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
     });
 
-    if (data.refreshToken) {
-      cookieStore.set('refresh_token', data.refreshToken, {
-        httpOnly: true,
-        secure: env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        // Restrict refresh token to ONLY the refresh endpoint
-        path: '/api/auth/refresh',
-        maxAge: env.REFRESH_TOKEN_TTL,
-      });
-    }
-
-    // Return user data without tokens
-    return NextResponse.json({
-      success: true,
-      data: { user: data.user },
-    });
+    return apiSuccess({ user: data.user });
   } catch (error) {
-    clearTimeout(timeoutId);
-
-    if (error instanceof Error && error.name === 'AbortError') {
-      return NextResponse.json(
-        { success: false, error: { code: 504, message: 'Backend request timed out' } },
-        { status: 504 }
-      );
-    }
-
-    return NextResponse.json(
-      { success: false, error: { code: 500, message: 'Internal server error' } },
-      { status: 500 }
-    );
+    return backendErrorResponse(error);
   }
 }

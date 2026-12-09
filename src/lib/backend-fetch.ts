@@ -1,0 +1,102 @@
+import 'server-only';
+import { cookies } from 'next/headers';
+import { env } from '@/env';
+import { apiError } from '@/lib/api-response';
+
+const DEFAULT_TIMEOUT_MS = 9000;
+
+export interface BackendFetchOptions extends Omit<RequestInit, 'body' | 'headers' | 'signal'> {
+  /** Request body — serialized with JSON.stringify. */
+  json?: unknown;
+  /**
+   * Bearer token sent to the backend.
+   * - omitted: uses the `access_token` cookie (if any)
+   * - string: uses this token (e.g. the refresh token)
+   * - null: sends no Authorization header (login, register, ...)
+   */
+  token?: string | null;
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+}
+
+export class BackendTimeoutError extends Error {
+  constructor(path: string) {
+    super(`Backend request timed out: ${path}`);
+    this.name = 'BackendTimeoutError';
+  }
+}
+
+/**
+ * Server-side fetch to the real backend (`BACKEND_API_URL`).
+ *
+ * The ONLY way Route Handlers and server fetchers should call the backend:
+ * adds the Bearer token from the httpOnly cookie, JSON headers, a timeout,
+ * and disables caching. Never use Axios on the server.
+ *
+ * @example
+ * ```ts
+ * try {
+ *   const res = await backendFetch('/products', { method: 'POST', json: data });
+ *   if (!res.ok) return backendErrorFromResponse(res);
+ *   return apiSuccess(await res.json(), undefined, 201);
+ * } catch (error) {
+ *   return backendErrorResponse(error);
+ * }
+ * ```
+ */
+export async function backendFetch(
+  path: string,
+  { json, token, headers, timeoutMs = DEFAULT_TIMEOUT_MS, ...init }: BackendFetchOptions = {}
+): Promise<Response> {
+  const bearer =
+    token === undefined ? (await cookies()).get('access_token')?.value : token;
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(`${env.BACKEND_API_URL}${path}`, {
+      cache: 'no-store',
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
+        ...headers,
+      },
+      body: json === undefined ? undefined : JSON.stringify(json),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new BackendTimeoutError(path);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+/**
+ * Converts a non-OK backend response into the standard API error envelope.
+ * 4xx errors keep their status and message; 5xx become 502.
+ */
+export async function backendErrorFromResponse(res: Response) {
+  if (res.status >= 500) {
+    return apiError('Upstream service error', 502, 502);
+  }
+
+  const payload = await res.json().catch(() => null);
+  const message = payload?.error?.message ?? payload?.message ?? 'Request failed';
+  return apiError(String(message), res.status, res.status);
+}
+
+/**
+ * Converts an error thrown by `backendFetch()` (timeout, network) into the
+ * standard API error envelope.
+ */
+export function backendErrorResponse(error: unknown) {
+  if (error instanceof BackendTimeoutError) {
+    return apiError('Backend request timed out', 504, 504);
+  }
+  return apiError('Internal server error', 500, 500);
+}

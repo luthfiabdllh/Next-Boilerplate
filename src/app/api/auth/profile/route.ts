@@ -2,6 +2,11 @@ import { type NextRequest } from 'next/server';
 import { authorize } from '@/lib/authorize';
 import { updateProfileSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
+import {
+  backendFetch,
+  backendErrorFromResponse,
+  backendErrorResponse,
+} from '@/lib/backend-fetch';
 
 export async function GET() {
   const auth = await authorize();
@@ -19,28 +24,21 @@ export async function GET() {
 export async function PATCH(request: NextRequest) {
   const auth = await authorize();
   if (!auth.ok) return auth.response;
-  const { session } = auth;
+
+  const body = await request.json().catch(() => null);
+  const result = updateProfileSchema.safeParse(body);
+
+  if (!result.success) {
+    const firstIssue = result.error.issues[0];
+    return apiError(firstIssue?.message ?? 'Validation failed', 422, 422);
+  }
 
   try {
-    const body = await request.json();
-    const result = updateProfileSchema.safeParse(body);
+    const res = await backendFetch('/auth/me', { method: 'PATCH', json: result.data });
+    if (!res.ok) return backendErrorFromResponse(res);
 
-    if (!result.success) {
-      const firstIssue = result.error.issues[0];
-      return apiError(firstIssue?.message ?? 'Validation failed', 422, 422);
-    }
-
-    return apiSuccess({
-      id: session.userId,
-      email: result.data.email,
-      name: result.data.name,
-      role: session.role ?? 'user',
-    });
+    return apiSuccess(await res.json());
   } catch (error) {
-    return apiError(
-      error instanceof Error ? error.message : 'Internal Server Error',
-      500,
-      500
-    );
+    return backendErrorResponse(error);
   }
 }
