@@ -2,6 +2,7 @@ import 'server-only';
 import { jwtVerify, type JWTPayload } from 'jose';
 import { cookies } from 'next/headers';
 import { env } from '@/env';
+import { DEV_USER, isAuthBypassEnabled } from '@/lib/auth-bypass';
 
 const secret = new TextEncoder().encode(env.JWT_SECRET);
 
@@ -30,6 +31,15 @@ export interface SessionPayload extends JWTPayload {
  * ```
  */
 export async function verifySession(): Promise<SessionPayload | null> {
+  if (isAuthBypassEnabled) {
+    return {
+      userId: DEV_USER.id,
+      email: DEV_USER.email,
+      name: DEV_USER.name,
+      role: DEV_USER.role,
+    };
+  }
+
   const cookieStore = await cookies();
   const token = cookieStore.get('access_token')?.value;
 

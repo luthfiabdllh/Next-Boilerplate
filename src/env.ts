@@ -11,6 +11,8 @@ export const env = createEnv({
     ACCESS_TOKEN_TTL: z.coerce.number().positive().default(900),
     REFRESH_TOKEN_TTL: z.coerce.number().positive().default(604800),
     ALLOWED_ORIGINS: z.string().min(1),
+    // Dev-only: skip auth and log in as a fake admin (ignored outside development)
+    AUTH_BYPASS: z.stringbool().default(false),
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   },
 
@@ -32,6 +34,7 @@ export const env = createEnv({
     ACCESS_TOKEN_TTL: process.env.ACCESS_TOKEN_TTL,
     REFRESH_TOKEN_TTL: process.env.REFRESH_TOKEN_TTL,
     ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,
+    AUTH_BYPASS: process.env.AUTH_BYPASS,
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,

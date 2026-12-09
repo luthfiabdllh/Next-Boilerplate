@@ -2,6 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import type { User } from '../types';
 import { env } from '@/env';
+import { DEV_USER, isAuthBypassEnabled } from '@/lib/auth-bypass';
 
 /**
  * Fetches the current user from the backend.
@@ -12,6 +13,8 @@ import { env } from '@/env';
  * Uses native `fetch` (not Axios) to leverage Next.js data cache and deduplication.
  */
 export async function getCurrentUserServer(): Promise<User | null> {
+  if (isAuthBypassEnabled) return DEV_USER;
+
   const cookieStore = await cookies();
   const token = cookieStore.get('access_token')?.value;
 

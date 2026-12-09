@@ -25,6 +25,8 @@ This is an enterprise Next.js 16 template. The following decisions are **final a
 
 Violating this separation causes logout loops or security gaps.
 
+**Dev bypass:** `AUTH_BYPASS=true` (see `src/lib/auth-bypass.ts`) skips both layers and returns a fake admin from `verifySession()` / `getCurrentUserServer()`. It is only active when `NODE_ENV=development` — never rely on it elsewhere or add other bypass paths.
+
 ## File Structure
 
 - All source code is under `src/`. Do **not** create files at the root `app/` level.

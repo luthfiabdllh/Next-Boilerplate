@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { env } from '@/env';
+import { isAuthBypassEnabled } from '@/lib/auth-bypass';
 
 /**
  * Thin Proxy — Next.js 16 convention (replaces deprecated middleware.ts).
@@ -42,7 +43,7 @@ export function proxy(req: NextRequest) {
   const isPublicRoute =
     pathname.startsWith('/api/') ||
     PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  if (!isPublicRoute) {
+  if (!isPublicRoute && !isAuthBypassEnabled) {
     const token = req.cookies.get('access_token')?.value;
     if (!token) {
       return NextResponse.redirect(new URL('/login', req.url));

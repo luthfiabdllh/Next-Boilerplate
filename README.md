@@ -172,6 +172,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) — it redirects to `/dashboard`, then to `/login` if unauthenticated.
 
+> **No backend yet?** Set `AUTH_BYPASS=true` in `.env.local` to skip login and browse the dashboard as a fake admin user. It only works with `npm run dev` (`NODE_ENV=development`).
+
 ---
 
 ## Environment Variables
@@ -183,6 +185,7 @@ Open [http://localhost:3000](http://localhost:3000) — it redirects to `/dashbo
 | `ACCESS_TOKEN_TTL` | Server | Access token lifetime in seconds (default: `900`) |
 | `REFRESH_TOKEN_TTL` | Server | Refresh token lifetime in seconds (default: `604800`) |
 | `ALLOWED_ORIGINS` | Server | Comma-separated list of allowed CORS origins |
+| `AUTH_BYPASS` | Server | Dev only: `true` skips login and acts as a fake admin. Ignored unless `NODE_ENV=development` |
 | `NEXT_PUBLIC_APP_URL` | Client | Public-facing app URL |
 | `NEXT_PUBLIC_API_URL` | Client | Public-facing BFF API URL (usually `<APP_URL>/api`) |
 
