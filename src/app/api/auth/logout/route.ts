@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { env } from '@/env';
 
 /**
  * POST /api/auth/logout
@@ -14,7 +15,7 @@ export async function POST() {
   // Clear access token
   cookieStore.set('access_token', '', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
     maxAge: 0, // Expire immediately
@@ -23,7 +24,7 @@ export async function POST() {
   // Clear refresh token
   cookieStore.set('refresh_token', '', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/api/auth/refresh',
     maxAge: 0,

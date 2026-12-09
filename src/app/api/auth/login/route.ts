@@ -1,10 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { loginSchema } from '@/features/auth/types';
-
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? 'http://localhost:8000';
-const ACCESS_TOKEN_TTL = Number(process.env.ACCESS_TOKEN_TTL ?? 900);
-const REFRESH_TOKEN_TTL = Number(process.env.REFRESH_TOKEN_TTL ?? 604800);
+import { env } from '@/env';
 
 /**
  * POST /api/auth/login
@@ -44,7 +41,7 @@ export async function POST(request: NextRequest) {
   const timeoutId = setTimeout(() => controller.abort(), 9000);
 
   try {
-    const backendResponse = await fetch(`${BACKEND_API_URL}/auth/login`, {
+    const backendResponse = await fetch(`${env.BACKEND_API_URL}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(parsed.data),
@@ -74,20 +71,20 @@ export async function POST(request: NextRequest) {
 
     cookieStore.set('access_token', data.accessToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: ACCESS_TOKEN_TTL,
+      maxAge: env.ACCESS_TOKEN_TTL,
     });
 
     if (data.refreshToken) {
       cookieStore.set('refresh_token', data.refreshToken, {
         httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
+        secure: env.NODE_ENV === 'production',
         sameSite: 'lax',
         // Restrict refresh token to ONLY the refresh endpoint
         path: '/api/auth/refresh',
-        maxAge: REFRESH_TOKEN_TTL,
+        maxAge: env.REFRESH_TOKEN_TTL,
       });
     }
 

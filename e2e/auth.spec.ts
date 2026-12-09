@@ -56,14 +56,31 @@ test.describe('Authentication Flow', () => {
   });
 
   test.describe('Protected Routes', () => {
-    test('redirects unauthenticated user from /dashboard to /login or loads dashboard', async ({ page }) => {
-      // Ensure no auth cookie is set
-      await page.context().clearCookies();
+    for (const path of ['/dashboard', '/users', '/profile', '/settings']) {
+      test(`redirects unauthenticated user from ${path} to /login`, async ({ page }) => {
+        await page.context().clearCookies();
+
+        await page.goto(`${BASE_URL}${path}`);
+
+        await expect(page).toHaveURL(/\/login$/);
+      });
+    }
+
+    test('redirects user with an invalid token to /login', async ({ page }) => {
+      // Cookie exists (passes proxy) but fails verifySession() in the layout
+      await page.context().addCookies([
+        {
+          name: 'access_token',
+          value: 'invalid-jwt-token',
+          domain: 'localhost',
+          path: '/',
+          httpOnly: true,
+        },
+      ]);
 
       await page.goto(`${BASE_URL}/dashboard`);
 
-      // Verify page loaded successfully
-      await expect(page).toHaveURL(/\/(login|dashboard)/);
+      await expect(page).toHaveURL(/\/login$/);
     });
   });
 

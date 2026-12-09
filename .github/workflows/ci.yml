@@ -8,8 +8,6 @@ on:
 
 env:
   NODE_VERSION: '22'
-  # Skip env validation during build (CI sets its own env vars)
-  SKIP_ENV_VALIDATION: '1'
 
 jobs:
   # ──────────────────────────────────────────────────────────────────────────

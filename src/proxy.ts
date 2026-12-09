@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { env } from '@/env';
 
 /**
  * Thin Proxy — Next.js 16 convention (replaces deprecated middleware.ts).
@@ -14,12 +15,13 @@ import { type NextRequest, NextResponse } from 'next/server';
  * and "auth bypass" (relying solely on cookie presence, not validity).
  */
 
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:3000')
-  .split(',')
-  .map((o) => o.trim());
+const ALLOWED_ORIGINS = env.ALLOWED_ORIGINS.split(',').map((o) => o.trim());
+
+/** Pages reachable without an access_token cookie. */
+const PUBLIC_PATHS = ['/login', '/register', '/forgot-password'];
 
 export function proxy(req: NextRequest) {
-  // const { pathname } = req.nextUrl;
+  const { pathname } = req.nextUrl;
 
   // ─── CSRF Protection ───────────────────────────────────────────────────────
   // Validate Origin/Referer for all state-mutating requests.
@@ -36,13 +38,16 @@ export function proxy(req: NextRequest) {
   // ─── Route Protection (Thin Check Only) ────────────────────────────────────
   // Only check for cookie EXISTENCE here — not validity.
   // Actual JWT verification happens in the dashboard layout Server Component.
-  // const isProtectedRoute = pathname.match(/^\/dashboard(\/.*)?$/);
-  // if (isProtectedRoute) {
-  //   const token = req.cookies.get('access_token')?.value;
-  //   if (!token) {
-  //     return NextResponse.redirect(new URL('/login', req.url));
-  //   }
-  // }
+  // Route Handlers under /api return their own 401 (see verifySession()).
+  const isPublicRoute =
+    pathname.startsWith('/api/') ||
+    PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (!isPublicRoute) {
+    const token = req.cookies.get('access_token')?.value;
+    if (!token) {
+      return NextResponse.redirect(new URL('/login', req.url));
+    }
+  }
 
   return NextResponse.next();
 }

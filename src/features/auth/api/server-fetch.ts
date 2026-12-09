@@ -1,8 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import type { User } from '../types';
-
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? 'http://localhost:8000';
+import { env } from '@/env';
 
 /**
  * Fetches the current user from the backend.
@@ -22,7 +21,7 @@ export async function getCurrentUserServer(): Promise<User | null> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000); // 8s timeout
 
-    const response = await fetch(`${BACKEND_API_URL}/auth/me`, {
+    const response = await fetch(`${env.BACKEND_API_URL}/auth/me`, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',

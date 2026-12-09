@@ -1,10 +1,9 @@
 import 'server-only';
 import { jwtVerify, type JWTPayload } from 'jose';
 import { cookies } from 'next/headers';
+import { env } from '@/env';
 
-const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET ?? 'dev-secret-key-change-in-production-32c'
-);
+const secret = new TextEncoder().encode(env.JWT_SECRET);
 
 export interface SessionPayload extends JWTPayload {
   userId: string;

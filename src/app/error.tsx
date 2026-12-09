@@ -10,7 +10,7 @@ interface ErrorPageProps {
 }
 
 /**
- * Global error boundary for the [lang] segment.
+ * Global error boundary for the app.
  * Catches runtime errors in Server and Client Components.
  */
 export default function ErrorPage({ error, reset }: ErrorPageProps) {

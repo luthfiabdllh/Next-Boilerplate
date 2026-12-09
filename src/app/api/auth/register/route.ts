@@ -1,8 +1,7 @@
 import { type NextRequest } from 'next/server';
 import { registerSchema } from '@/features/auth/types';
 import { apiSuccess, apiError } from '@/lib/api-response';
-
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? 'http://localhost:8000';
+import { env } from '@/env';
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,7 +17,7 @@ export async function POST(request: NextRequest) {
     const timeoutId = setTimeout(() => controller.abort(), 9000);
 
     try {
-      const backendResponse = await fetch(`${BACKEND_API_URL}/auth/register`, {
+      const backendResponse = await fetch(`${env.BACKEND_API_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

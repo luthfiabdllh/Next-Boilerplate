@@ -1,8 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-
-const BACKEND_API_URL = process.env.BACKEND_API_URL ?? 'http://localhost:8000';
-const ACCESS_TOKEN_TTL = Number(process.env.ACCESS_TOKEN_TTL ?? 900);
+import { env } from '@/env';
 
 /**
  * POST /api/auth/refresh
@@ -28,7 +26,7 @@ export async function POST() {
   const timeoutId = setTimeout(() => controller.abort(), 9000);
 
   try {
-    const backendResponse = await fetch(`${BACKEND_API_URL}/auth/refresh`, {
+    const backendResponse = await fetch(`${env.BACKEND_API_URL}/auth/refresh`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -59,10 +57,10 @@ export async function POST() {
     // Set new access token cookie
     cookieStore.set('access_token', data.accessToken, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: ACCESS_TOKEN_TTL,
+      maxAge: env.ACCESS_TOKEN_TTL,
     });
 
     return NextResponse.json({ success: true });

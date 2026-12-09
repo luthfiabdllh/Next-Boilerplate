@@ -1,4 +1,4 @@
-// import { redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { verifySession } from '@/lib/verify-session';
 import { getQueryClient } from '@/lib/get-query-client';
@@ -27,13 +27,13 @@ export default async function DashboardLayout({
     Promise.resolve(getQueryClient()),
   ]);
 
-  // if (!session) {
-  //   redirect('/login');
-  // }
+  if (!session) {
+    redirect('/login');
+  }
 
-  const userName = typeof session?.name === 'string' ? session.name : 'User';
-  const userEmail = typeof session?.email === 'string' ? session.email : undefined;
-  const userRole = typeof session?.role === 'string' ? session.role : undefined;
+  const userName = typeof session.name === 'string' ? session.name : 'User';
+  const userEmail = typeof session.email === 'string' ? session.email : undefined;
+  const userRole = typeof session.role === 'string' ? session.role : undefined;
 
   // Prefetch the current user data across all dashboard routes
   await queryClient.prefetchQuery({
