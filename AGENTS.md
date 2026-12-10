@@ -56,6 +56,8 @@ Everything marked `⚠️ MOCK` (`grep -rn "MOCK" src`) is demo data to replace 
 
 The BFF is built for **`nest-boilerplate`** (`BACKEND_API_URL=http://localhost:4000/v1`). Rules:
 
+Cross-repo configuration (which env vars must match the backend), staging and upgrade rules: `nest-boilerplate/docs/orkestrasi.md`.
+
 - Every backend response is an envelope `{ success, data, error: { code, message, details?, requestId }, meta? }`. Read it with `readBackendData()` / `forwardBackendResponse()` (`src/lib/backend-fetch.ts`) — never `res.json()` directly.
 - `error.code` is a stable string (`AUTH_INVALID_CREDENTIALS`, `AUTH_ACCOUNT_LOCKED` 423, `AUTH_EMAIL_NOT_VERIFIED` 403, `AUTH_MFA_CODE_INVALID`, `CONCURRENCY_CONFLICT` 409, `VERSION_REQUIRED` 428, `VALIDATION_FAILED` 422, ...). The BFF passes it through; client code branches with `apiErrorCode()`.
 - Updates send the entity's `version` (optimistic locking): missing → 428, stale → 409 `CONCURRENCY_CONFLICT` (reload and retry).
