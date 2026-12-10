@@ -38,6 +38,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Type-check <Link href> and router.push() against real routes
   typedRoutes: true,
+  // Self-contained server for the Docker image (.next/standalone/server.js).
+  // Only there: `next start` (local, CI) does not support standalone output.
+  output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   // Automatic memoization — avoid hand-written useMemo/useCallback for perf
   reactCompiler: true,
   async headers() {

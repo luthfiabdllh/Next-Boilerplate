@@ -224,6 +224,7 @@ After cloning the template:
 | `REFRESH_TOKEN_TTL`           | Server | Refresh token lifetime in seconds (default: `604800`)                                                                                                |
 | `TRUSTED_DEVICE_TTL`          | Server | "Don't ask for 2FA on this device" cookie lifetime in seconds (default: `2592000`, 30 days)                                                          |
 | `TRUSTED_PROXY_COUNT`         | Server | Proxies in front of Next that append to `X-Forwarded-For` (default `1`). The browser's IP is forwarded to the backend for rate limits and audit logs |
+| `APP_VERSION`                 | Server | Version reported by `/api/health` (set by the release build; default `dev`)                                                                          |
 | `ALLOWED_ORIGINS`             | Server | Comma-separated list of allowed CORS origins                                                                                                         |
 | `AUTH_BYPASS`                 | Server | Dev only: `true` skips login and acts as a fake admin. Ignored unless `NODE_ENV=development`                                                         |
 | `NEXT_PUBLIC_APP_URL`         | Client | Public-facing app URL                                                                                                                                |
@@ -440,11 +441,24 @@ The GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `
 
 ```
 1. Lint          — ESLint, Prettier check, npm audit (prod deps, high+)
-2. TypeScript    — next typegen && tsc --noEmit
-3. Unit Tests    — Vitest with coverage
+2. TypeScript    — next typegen && tsc --noEmit, backend contract types
+3. Unit Tests    — Vitest with coverage (incl. the backend contract test)
 4. Build         — next build (validates the full app)
 5. E2E Tests     — Playwright on Chromium against the built app
+6. Docker image  — builds the production image (not pushed)
 ```
+
+**Releases** (`.github/workflows/release.yml`): release-please keeps a release PR up to date from Conventional Commits; merging it tags `vX.Y.Z`, writes `CHANGELOG.md` and publishes `ghcr.io/<owner>/<repo>:X.Y.Z`. `NEXT_PUBLIC_*` are baked in at build time — set the repository variables `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_API_URL` for the target environment.
+
+**Docker** (`Dockerfile`): standalone server, Node 22 alpine, non-root, `HEALTHCHECK` on `GET /api/health` (`{ status, version }`, public, never calls the backend). Server variables (`BACKEND_API_URL`, `JWT_*`, ...) are read at runtime:
+
+```bash
+docker build -t web --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com \
+  --build-arg NEXT_PUBLIC_API_URL=https://app.example.com/api .
+docker run -p 3000:3000 --env-file .env.production web
+```
+
+`contract-drift.yml` (daily) opens an issue when the backend's `openapi.json` differs from `contract/openapi.json`.
 
 Each step requires the previous to succeed. Build artifacts are passed from the Build step to the E2E step.
 
