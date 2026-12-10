@@ -18,7 +18,9 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "prepare": "husky",
-    "api:types": "node scripts/generate-api-types.mjs"
+    "api:types": "node scripts/generate-api-types.mjs",
+    "contract:pull": "node scripts/contract-pull.mjs",
+    "contract:check": "node scripts/generate-api-types.mjs --check && vitest run src/lib/__tests__/contract.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",

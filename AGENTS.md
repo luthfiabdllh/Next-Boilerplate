@@ -26,7 +26,9 @@ Run before reporting any task as finished:
 npm run typecheck && npm run lint && npm run format:check && npm run test:unit
 ```
 
-(`typecheck` runs `next typegen` first, so route types are validated too. Fix formatting with `npm run format`.)
+(`typecheck` runs `next typegen` first, so route types are validated too. Fix formatting with `npm run format`. `test:unit` includes the backend contract test.)
+
+- Also run `npm run contract:check` after `npm run contract:pull` or when touching `src/lib/rbac.ts`, error-code handling, or `src/types/backend-api.ts`.
 
 - Also run `npx playwright test --project=chromium` when touching `proxy.ts`, `verify-session.ts`, `authorize.ts`, `auth-cookies.ts`, `src/app/api/auth/*`, the login page, or `(dashboard)/layout.tsx` (first time: `npx playwright install chromium`).
 - Also run `npm run build` when changing `next.config.ts`, `src/env.ts`, or route structure.
@@ -59,7 +61,8 @@ The BFF is built for **`nest-boilerplate`** (`BACKEND_API_URL=http://localhost:4
 - Updates send the entity's `version` (optimistic locking): missing → 428, stale → 409 `CONCURRENCY_CONFLICT` (reload and retry).
 - `backendFetch()` forwards the browser's IP as `X-Forwarded-For` (`src/lib/client-ip.ts`, `TRUSTED_PROXY_COUNT`); the backend must trust the BFF's address (`TRUST_PROXY`), otherwise all users share one rate-limit budget.
 - Lists: offset meta `{ page, limit, total, totalPages }`; the audit log uses cursor meta `{ limit, nextCursor }`.
-- Response types: `npm run api:types` regenerates `src/types/backend-api.ts` from the backend OpenAPI (`/docs-json` or an exported `openapi.json`).
+- **Contract snapshot** `contract/openapi.json` = the backend's `openapi.json` (routes, schemas, plus `x-rbac` and `x-error-codes`). When the backend changes: `npm run contract:pull` (default `../nest-boilerplate/openapi.json`, or a URL), then `npm run contract:check` and adapt the app until it passes. Never edit the snapshot or `src/types/backend-api.ts` by hand.
+- `contract:check` = `src/types/backend-api.ts` regenerated from the snapshot must be identical, `src/lib/rbac.ts` must equal `x-rbac`, and every error code the app handles (`apiErrorCode(...) === '…'`, `OAUTH_ERROR_MESSAGES`, codes in BFF responses/redirects) must be in `x-error-codes` or in `BFF_ERROR_CODES` (`src/lib/error-codes.ts`, codes the BFF itself creates). CI runs it; `contract-drift.yml` opens an issue when the backend's main branch has a newer snapshot.
 
 Sign-in (`POST /auth/login`, `/auth/oauth/:provider`, `/auth/mfa/verify`) returns a step:
 

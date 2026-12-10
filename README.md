@@ -454,20 +454,22 @@ Dependabot (`.github/dependabot.yml`) opens weekly npm update PRs (minor/patch g
 
 ## Available Scripts
 
-| Command                   | Description                                                  |
-| ------------------------- | ------------------------------------------------------------ |
-| `npm run dev`             | Start development server (Turbopack)                         |
-| `npm run build`           | Build for production                                         |
-| `npm run start`           | Start production server                                      |
-| `npm run lint`            | Run ESLint                                                   |
-| `npm run format`          | Format all files with Prettier                               |
-| `npm run format:check`    | Check formatting (used in CI)                                |
-| `npm run typecheck`       | Generate route types + run `tsc`                             |
-| `npm run test:unit`       | Run Vitest with coverage                                     |
-| `npm run test:unit:watch` | Run Vitest in watch mode                                     |
-| `npm run test:e2e`        | Run Playwright E2E tests                                     |
-| `npm run test:e2e:ui`     | Open Playwright UI mode                                      |
-| `npm run api:types`       | Generate `src/types/backend-api.ts` from the backend OpenAPI |
+| Command                   | Description                                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`             | Start development server (Turbopack)                                                                                           |
+| `npm run build`           | Build for production                                                                                                           |
+| `npm run start`           | Start production server                                                                                                        |
+| `npm run lint`            | Run ESLint                                                                                                                     |
+| `npm run format`          | Format all files with Prettier                                                                                                 |
+| `npm run format:check`    | Check formatting (used in CI)                                                                                                  |
+| `npm run typecheck`       | Generate route types + run `tsc`                                                                                               |
+| `npm run test:unit`       | Run Vitest with coverage                                                                                                       |
+| `npm run test:unit:watch` | Run Vitest in watch mode                                                                                                       |
+| `npm run test:e2e`        | Run Playwright E2E tests                                                                                                       |
+| `npm run test:e2e:ui`     | Open Playwright UI mode                                                                                                        |
+| `npm run api:types`       | Generate `src/types/backend-api.ts` from the contract snapshot (`contract/openapi.json`); `-- --check` fails when stale        |
+| `npm run contract:pull`   | Copy the backend's `openapi.json` into `contract/` (default `../nest-boilerplate/openapi.json`, or a URL) and regenerate types |
+| `npm run contract:check`  | Types, RBAC and error codes vs the backend contract                                                                            |
 
 ---
 

@@ -56,6 +56,11 @@ jobs:
       - name: Run TypeScript check
         run: npm run typecheck
 
+      # src/types/backend-api.ts must match the backend contract snapshot.
+      # RBAC and error codes are checked by the unit tests (contract.test.ts).
+      - name: Backend contract types
+        run: npm run api:types -- --check
+
   # ──────────────────────────────────────────────────────────────────────────
   # Step 3: Unit Tests (Vitest)
   # ──────────────────────────────────────────────────────────────────────────

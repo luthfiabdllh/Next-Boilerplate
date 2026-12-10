@@ -9,3 +9,6 @@ test-results/
 node_modules/
 package-lock.json
 next-env.d.ts
+
+# Contract snapshot copied from nest-boilerplate (compared byte for byte)
+contract/openapi.json

@@ -1,0 +1,79 @@
+name: Contract drift
+
+# Compares this app's copy of the backend contract (contract/openapi.json) with
+# the snapshot on the backend repo's main branch, once a day. A difference opens
+# (or updates) one `contract-drift` issue; it closes once they match again.
+# Fix it with `npm run contract:pull -- <raw URL>` + `npm run contract:check`.
+#
+# Setup: repository variable NEST_REPO = <owner>/<repo> of the backend.
+# Private backend: secret NEST_REPO_TOKEN (fine-grained, Contents: read).
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # 08:00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      NEST_REPO: ${{ vars.NEST_REPO }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare with the backend snapshot
+        id: compare
+        env:
+          GH_TOKEN: ${{ secrets.NEST_REPO_TOKEN || github.token }}
+        run: |
+          if [ -z "$NEST_REPO" ]; then
+            echo "::notice::Set the repository variable NEST_REPO to enable this check."
+            echo "status=skipped" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api "repos/$NEST_REPO/contents/openapi.json" \
+            -H "Accept: application/vnd.github.raw" > /tmp/backend-openapi.json
+          if cmp -s /tmp/backend-openapi.json contract/openapi.json; then
+            echo "status=same" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=drift" >> "$GITHUB_OUTPUT"
+            {
+              echo '### Contract drift'
+              echo '```diff'
+              diff -u contract/openapi.json /tmp/backend-openapi.json | head -200 || true
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Open, update or close the contract-drift issue
+        if: steps.compare.outputs.status != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.compare.outputs.status }}
+        run: |
+          label=contract-drift
+          gh label create "$label" --color FBCA04 \
+            --description "contract/openapi.json differs from the backend" 2>/dev/null || true
+          issue=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+
+          if [ "$STATUS" = "same" ]; then
+            if [ -n "$issue" ]; then gh issue close "$issue" --comment "In sync again: ${RUN_URL}"; fi
+            exit 0
+          fi
+
+          body="The backend contract on \`${NEST_REPO}\` (main) differs from \`contract/openapi.json\`.
+
+          Diff: ${RUN_URL}
+
+          Fix: \`npm run contract:pull -- https://raw.githubusercontent.com/${NEST_REPO}/main/openapi.json\`, then \`npm run contract:check\` and adapt the app."
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "Backend contract changed" --label "$label" --body "$body"
+          fi
