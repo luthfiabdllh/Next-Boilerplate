@@ -125,3 +125,34 @@ export interface Invitation {
   createdAt: string;
   status: 'pending' | 'expired';
 }
+export interface CreatedLead {
+  id: string;
+}
+export interface Lead {
+  id: string;
+  name: string;
+  email: string;
+  company: string | null;
+  message: string;
+  locale: string;
+  /**
+   * Path of the page the form was sent from.
+   */
+  source: string | null;
+  utm: {
+    source?: string;
+    medium?: string;
+    campaign?: string;
+    term?: string;
+    content?: string;
+  };
+  ip: string | null;
+  userAgent: string | null;
+  status: 'new' | 'contacted' | 'closed';
+  /**
+   * Send it back with updates (optimistic locking).
+   */
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
